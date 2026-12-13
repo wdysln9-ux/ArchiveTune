@@ -65,6 +65,7 @@ import org.schabi.newpipe.extractor.downloader.Response as ExtractorResponse
 import org.schabi.newpipe.extractor.stream.StreamInfo
 import java.io.IOException
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.ConcurrentHashMap
 
 private object MusicVideoStreamResolver {
     data class Stream(val url: String, val heights: List<Int>)
@@ -75,6 +76,16 @@ private object MusicVideoStreamResolver {
         .connectTimeout(20, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
         .build()
+
+    private val viewCountCache = ConcurrentHashMap<String, Long>()
+
+    suspend fun getViewCount(videoId: String): Long? = withContext(Dispatchers.IO) {
+        viewCountCache[videoId]?.let { return@withContext it }
+        initialize()
+        val count = StreamInfo.getInfo("https://www.youtube.com/watch?v=$videoId").viewCount
+        if (count >= 0L) viewCountCache[videoId] = count
+        count.takeIf { it >= 0L }
+    }
 
     private val downloader = object : Downloader() {
         override fun execute(request: ExtractorRequest): ExtractorResponse {
@@ -125,6 +136,9 @@ private object MusicVideoStreamResolver {
         Stream(selected.content, heights)
     }
 }
+
+internal suspend fun fetchMusicVideoViewCount(videoId: String): Long? =
+    runCatching { MusicVideoStreamResolver.getViewCount(videoId) }.getOrNull()
 
 @Composable
 internal fun MusicVideoArtwork(
