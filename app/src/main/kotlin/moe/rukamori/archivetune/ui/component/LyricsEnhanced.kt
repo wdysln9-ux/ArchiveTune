@@ -614,6 +614,7 @@ fun LyricsEnhanced(
                                 keepAliveZone = 72.dp,
                                 itemSpacing = EnhancedLyricsItemSpacing + singerLaneHeight,
                                 scrollAnimationSpec = LyricsScrollAnimationSpec,
+                                scrollChain = null,
                                 modifier =
                                     Modifier
                                         .fillMaxSize()
