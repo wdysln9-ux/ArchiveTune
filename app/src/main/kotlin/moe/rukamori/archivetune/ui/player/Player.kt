@@ -1639,7 +1639,9 @@ fun BottomSheetPlayer(
                             iconButtonColor = iconButtonColor,
                             onCollapseClick = { state.collapseSoft() },
                             onQueueClick = openQueue,
-                            onLyricsClick = { isLyricsScreenVisible = true },
+                            onLyricsClick = { isLyricsScreenVisible = !isLyricsScreenVisible },
+                            showInlineLyrics = isLyricsScreenVisible,
+                            lyricsSyncOffset = lyricsSyncOffset,
                             onSliderValueChange = onSliderValueChange,
                             onSliderValueChangeFinished = onSliderValueChangeFinished,
                             onSleepTimerClick = {
@@ -1946,7 +1948,9 @@ fun BottomSheetPlayer(
                             iconButtonColor = iconButtonColor,
                             onCollapseClick = { state.collapseSoft() },
                             onQueueClick = openQueue,
-                            onLyricsClick = { isLyricsScreenVisible = true },
+                            onLyricsClick = { isLyricsScreenVisible = !isLyricsScreenVisible },
+                            showInlineLyrics = isLyricsScreenVisible,
+                            lyricsSyncOffset = lyricsSyncOffset,
                             onSliderValueChange = onSliderValueChange,
                             onSliderValueChangeFinished = onSliderValueChangeFinished,
                             onSleepTimerClick = {
@@ -2047,7 +2051,7 @@ fun BottomSheetPlayer(
 
         mediaMetadata?.let { metadata ->
             MikoLyricsTransition(
-                visible = isLyricsScreenVisible && playerDesignStyle != PlayerDesignStyle.V9,
+                visible = isLyricsScreenVisible && playerDesignStyle != PlayerDesignStyle.V9 && playerDesignStyle != PlayerDesignStyle.V10,
                 backHandlerEnabled = isLyricsScreenVisible && state.isExpandedOrExpanding,
                 mediaMetadata = metadata,
                 navController = navController,
