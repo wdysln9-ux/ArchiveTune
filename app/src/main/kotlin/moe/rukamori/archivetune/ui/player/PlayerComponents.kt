@@ -1230,7 +1230,7 @@ fun PlayerPlaybackControls(
                                 painterResource(
                                     when (repeatMode) {
                                         Player.REPEAT_MODE_OFF, Player.REPEAT_MODE_ALL -> R.drawable.repeat_off
-                                        Player.REPEAT_MODE_ONE -> R.drawable.repeat_off_one
+                                        Player.REPEAT_MODE_ONE -> R.drawable.repeat_one
                                         else -> R.drawable.repeat_off
                                     },
                                 ),
@@ -1445,7 +1445,7 @@ fun PlayerPlaybackControls(
                                     painter =
                                         painterResource(
                                             when (repeatMode) {
-                                                Player.REPEAT_MODE_ONE -> R.drawable.repeat_off_one
+                                                Player.REPEAT_MODE_ONE -> R.drawable.repeat_one
                                                 else -> R.drawable.repeat_off
                                             },
                                         ),
@@ -1476,7 +1476,7 @@ fun PlayerPlaybackControls(
                         icon =
                             when (repeatMode) {
                                 Player.REPEAT_MODE_OFF, Player.REPEAT_MODE_ALL -> R.drawable.repeat_off
-                                Player.REPEAT_MODE_ONE -> R.drawable.repeat_off_one
+                                Player.REPEAT_MODE_ONE -> R.drawable.repeat_one
                                 else -> throw IllegalStateException()
                             },
                         color = textBackgroundColor,
@@ -1810,7 +1810,7 @@ fun PlayerPlaybackControls(
                                 painter =
                                     painterResource(
                                         when (repeatMode) {
-                                            Player.REPEAT_MODE_ONE -> R.drawable.repeat_off_one
+                                            Player.REPEAT_MODE_ONE -> R.drawable.repeat_one
                                             else -> R.drawable.repeat_off
                                         },
                                     ),
@@ -4030,7 +4030,7 @@ private fun V9BottomToggleRow(
 
             val repeatActive = repeatMode != Player.REPEAT_MODE_OFF
             val repeatIcon = when (repeatMode) {
-                Player.REPEAT_MODE_ONE -> R.drawable.repeat_off_one
+                Player.REPEAT_MODE_ONE -> R.drawable.repeat_one
                 Player.REPEAT_MODE_ALL -> R.drawable.repeat_off
                 else -> R.drawable.repeat_off
             }
@@ -5160,7 +5160,7 @@ fun V10PlayerContent(
                 }
                 IconButton(onClick = { playerConnection.player.toggleRepeatMode() }) {
                     Icon(
-                        painter = painterResource(if (repeatMode == Player.REPEAT_MODE_ONE) R.drawable.repeat_off_one else R.drawable.repeat_off_on),
+                        painter = painterResource(if (repeatMode == Player.REPEAT_MODE_ONE) R.drawable.repeat_one else R.drawable.repeat_on),
                         contentDescription = stringResource(R.string.repeat),
                         tint = accent.copy(alpha = if (repeatMode == Player.REPEAT_MODE_OFF) 0.45f else 1f),
                     )
