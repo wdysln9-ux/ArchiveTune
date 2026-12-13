@@ -169,6 +169,8 @@ internal fun MusicVideoArtwork(
         loading = true
         error = false
         stream = null
+        videoPlayer.pause()
+        videoPlayer.clearMediaItems()
         try {
             val resolved = MusicVideoStreamResolver.resolve(videoId, selectedHeight)
             stream = resolved
@@ -213,6 +215,7 @@ internal fun MusicVideoArtwork(
                     PlayerView(viewContext).apply {
                         player = videoPlayer
                         useController = false
+                        setOnClickListener { controlsVisible = !controlsVisible }
                         resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
                         layoutParams = ViewGroup.LayoutParams(
                             ViewGroup.LayoutParams.MATCH_PARENT,
@@ -220,7 +223,10 @@ internal fun MusicVideoArtwork(
                         )
                     }
                 },
-                update = { it.player = videoPlayer },
+                update = {
+                    it.player = videoPlayer
+                    it.setOnClickListener { controlsVisible = !controlsVisible }
+                },
                 modifier = Modifier.fillMaxSize(),
             )
             if (loading) {
