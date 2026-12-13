@@ -27,6 +27,8 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -1567,6 +1569,7 @@ fun BottomSheetPlayer(
                     }
                 } else if (playerDesignStyle == PlayerDesignStyle.V9) {
                     enrichedMetadata?.let { metadata ->
+                        Box(Modifier.fillMaxSize()) {
                         V9PlayerContent(
                             mediaMetadata = metadata,
                             playbackState = playbackState,
@@ -1603,6 +1606,18 @@ fun BottomSheetPlayer(
                                         ),
                                     ).nestedScroll(state.preUpPostDownNestedScrollConnection),
                         )
+                        MikoLyricsTransition(
+                            visible = isLyricsScreenVisible,
+                            backHandlerEnabled = isLyricsScreenVisible && state.isExpandedOrExpanding,
+                            mediaMetadata = metadata,
+                            navController = navController,
+                            lyricsSyncOffset = lyricsSyncOffset,
+                            onLyricsSyncOffsetChange = { lyricsSyncOffsetViewModel.setOffset(metadata.id, it) },
+                            onDismiss = { isLyricsScreenVisible = false },
+                            onQueueClick = openQueue,
+                            inlinePlayerStyle = true,
+                        )
+                        }
                     }
                 } else if (playerDesignStyle == PlayerDesignStyle.V10) {
                     enrichedMetadata?.let { metadata ->
@@ -1862,6 +1877,7 @@ fun BottomSheetPlayer(
                     }
                 } else if (playerDesignStyle == PlayerDesignStyle.V9) {
                     enrichedMetadata?.let { metadata ->
+                        Box(Modifier.fillMaxSize()) {
                         V9PlayerContent(
                             mediaMetadata = metadata,
                             playbackState = playbackState,
@@ -1897,6 +1913,18 @@ fun BottomSheetPlayer(
                                         ),
                                     ).nestedScroll(state.preUpPostDownNestedScrollConnection),
                         )
+                        MikoLyricsTransition(
+                            visible = isLyricsScreenVisible,
+                            backHandlerEnabled = isLyricsScreenVisible && state.isExpandedOrExpanding,
+                            mediaMetadata = metadata,
+                            navController = navController,
+                            lyricsSyncOffset = lyricsSyncOffset,
+                            onLyricsSyncOffsetChange = { lyricsSyncOffsetViewModel.setOffset(metadata.id, it) },
+                            onDismiss = { isLyricsScreenVisible = false },
+                            onQueueClick = openQueue,
+                            inlinePlayerStyle = true,
+                        )
+                        }
                     }
                 } else if (playerDesignStyle == PlayerDesignStyle.V10) {
                     enrichedMetadata?.let { metadata ->
@@ -2019,7 +2047,7 @@ fun BottomSheetPlayer(
 
         mediaMetadata?.let { metadata ->
             MikoLyricsTransition(
-                visible = isLyricsScreenVisible,
+                visible = isLyricsScreenVisible && playerDesignStyle != PlayerDesignStyle.V9,
                 backHandlerEnabled = isLyricsScreenVisible && state.isExpandedOrExpanding,
                 mediaMetadata = metadata,
                 navController = navController,
@@ -2103,7 +2131,42 @@ private fun MikoLyricsTransition(
     onDismiss: () -> Unit,
     onQueueClick: () -> Unit,
     modifier: Modifier = Modifier,
+    inlinePlayerStyle: Boolean = false,
 ) {
+    if (inlinePlayerStyle) {
+        AnimatedVisibility(
+            visible = visible,
+            enter =
+                slideInVertically(
+                    initialOffsetY = { it / 5 },
+                    animationSpec = tween(durationMillis = 220),
+                ) + fadeIn(animationSpec = tween(durationMillis = 160)),
+            exit =
+                slideOutVertically(
+                    targetOffsetY = { it / 6 },
+                    animationSpec = tween(durationMillis = 180),
+                ) + fadeOut(animationSpec = tween(durationMillis = 120)),
+            modifier = modifier.fillMaxSize(),
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.surface),
+            ) {
+                LyricsScreen(
+                    mediaMetadata = mediaMetadata,
+                    onBackClick = onDismiss,
+                    navController = navController,
+                    lyricsSyncOffset = lyricsSyncOffset,
+                    onLyricsSyncOffsetChange = onLyricsSyncOffsetChange,
+                    onQueueClick = onQueueClick,
+                    backHandlerEnabled = backHandlerEnabled,
+                )
+            }
+        }
+        return
+    }
+
     val progress by animateFloatAsState(
         targetValue = if (visible) 1f else 0f,
         animationSpec =
