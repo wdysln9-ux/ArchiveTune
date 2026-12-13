@@ -1,0 +1,301 @@
+/*
+ * ArchiveTune (2026)
+ * © Rukamori — github.com/rukamori
+ * GPL-3.0 License | Contributors: see git history
+ * Do not remove or alter this notice. - Per GPL-3.0 Section 4 & Section 5
+ */
+package moe.rukamori.archivetune.ui.player
+
+import android.content.Context
+import android.view.ViewGroup
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Fullscreen
+import androidx.compose.material.icons.filled.FullscreenExit
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
+import androidx.media3.datasource.DefaultDataSource
+import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.ui.AspectRatioFrameLayout
+import androidx.media3.ui.PlayerView
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.toRequestBody
+import org.schabi.newpipe.extractor.NewPipe
+import org.schabi.newpipe.extractor.downloader.Downloader
+import org.schabi.newpipe.extractor.downloader.Request as ExtractorRequest
+import org.schabi.newpipe.extractor.downloader.Response as ExtractorResponse
+import org.schabi.newpipe.extractor.stream.StreamInfo
+import java.io.IOException
+import java.util.concurrent.TimeUnit
+
+private object MusicVideoStreamResolver {
+    data class Stream(val url: String, val heights: List<Int>)
+    private const val USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Firefox/128.0"
+    private val http = OkHttpClient.Builder()
+        .followRedirects(true)
+        .followSslRedirects(true)
+        .connectTimeout(20, TimeUnit.SECONDS)
+        .readTimeout(30, TimeUnit.SECONDS)
+        .build()
+
+    private val downloader = object : Downloader() {
+        override fun execute(request: ExtractorRequest): ExtractorResponse {
+            val builder = okhttp3.Request.Builder()
+                .url(request.url())
+                .header("User-Agent", USER_AGENT)
+                .header("Referer", "https://www.youtube.com/")
+            request.headers().orEmpty().forEach { (name, values) ->
+                builder.removeHeader(name)
+                values.forEach { value -> builder.addHeader(name, value) }
+            }
+            val body = request.dataToSend()?.toRequestBody("application/octet-stream".toMediaType())
+            builder.method(request.httpMethod().uppercase(), body)
+            http.newCall(builder.build()).execute().use { response ->
+                return ExtractorResponse(
+                    response.code,
+                    response.message,
+                    response.headers.toMultimap(),
+                    response.body?.string().orEmpty(),
+                    response.request.url.toString(),
+                )
+            }
+        }
+    }
+
+    @Volatile private var initialized = false
+    private fun initialize() {
+        if (initialized) return
+        synchronized(this) {
+            if (!initialized) {
+                NewPipe.init(downloader)
+                initialized = true
+            }
+        }
+    }
+
+    suspend fun resolve(videoId: String, preferredHeight: Int): Stream = withContext(Dispatchers.IO) {
+        initialize()
+        val info = StreamInfo.getInfo("https://www.youtube.com/watch?v=$videoId")
+        val streams = info.videoStreams
+            .filter { it.isUrl && !it.isVideoOnly && it.content.isNotBlank() }
+            .sortedBy { it.height }
+        if (streams.isEmpty()) throw IOException("YouTube tidak menyediakan video dengan audio terpasang.")
+        val heights = streams.map { it.height }.distinct()
+        val selected = streams.filter { it.height <= preferredHeight }.maxByOrNull { it.height }
+            ?: streams.minByOrNull { it.height }
+            ?: throw IOException("Resolusi video tidak tersedia.")
+        Stream(selected.content, heights)
+    }
+}
+
+@Composable
+internal fun MusicVideoArtwork(
+    videoId: String,
+    isPlaying: Boolean,
+    audioPlayer: Player,
+    positionMs: Long,
+    modifier: Modifier = Modifier,
+    fallback: @Composable () -> Unit,
+) {
+    val context = LocalContext.current
+    val preferences = remember(context) {
+        context.getSharedPreferences("music_video_player", Context.MODE_PRIVATE)
+    }
+    var selectedHeight by remember {
+        mutableStateOf(preferences.getInt("preferred_height", 480))
+    }
+    var stream by remember(videoId, selectedHeight) {
+        mutableStateOf<MusicVideoStreamResolver.Stream?>(null)
+    }
+    var error by remember(videoId, selectedHeight) { mutableStateOf(false) }
+    var loading by remember(videoId, selectedHeight) { mutableStateOf(true) }
+    var controlsVisible by remember(videoId) { mutableStateOf(true) }
+    var qualityMenuExpanded by remember { mutableStateOf(false) }
+    var fullscreen by remember(videoId) { mutableStateOf(false) }
+    var resolvedHeights by remember(videoId) { mutableStateOf(listOf(360, 480, 720, 1080)) }
+
+    val videoPlayer = remember(context) {
+        val httpFactory = DefaultHttpDataSource.Factory()
+            .setUserAgent("Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36")
+            .setDefaultRequestProperties(mapOf("Referer" to "https://www.youtube.com/"))
+        val dataSourceFactory = DefaultDataSource.Factory(context, httpFactory)
+        ExoPlayer.Builder(context)
+            .setMediaSourceFactory(DefaultMediaSourceFactory(dataSourceFactory))
+            .build()
+            .apply {
+                volume = 0f
+                repeatMode = Player.REPEAT_MODE_ONE
+            }
+    }
+
+    LaunchedEffect(videoId, selectedHeight) {
+        loading = true
+        error = false
+        stream = null
+        try {
+            val resolved = MusicVideoStreamResolver.resolve(videoId, selectedHeight)
+            stream = resolved
+            resolvedHeights = resolved.heights
+            videoPlayer.setMediaItem(MediaItem.fromUri(resolved.url))
+            videoPlayer.prepare()
+            videoPlayer.seekTo(positionMs.coerceAtLeast(0L))
+            videoPlayer.playWhenReady = isPlaying
+        } catch (_: Throwable) {
+            error = true
+        } finally {
+            loading = false
+        }
+    }
+
+    LaunchedEffect(isPlaying) {
+        videoPlayer.playWhenReady = isPlaying && stream != null
+    }
+
+    LaunchedEffect(positionMs, stream) {
+        if (stream != null && kotlin.math.abs(videoPlayer.currentPosition - positionMs) > 2500L) {
+            videoPlayer.seekTo(positionMs.coerceAtLeast(0L))
+        }
+    }
+
+    DisposableEffect(videoPlayer) {
+        onDispose { videoPlayer.release() }
+    }
+
+    fun togglePlayback() {
+        if (audioPlayer.isPlaying) audioPlayer.pause() else audioPlayer.play()
+    }
+
+    @Composable
+    fun VideoSurface(isFullscreen: Boolean) {
+        Box(
+            modifier = Modifier.fillMaxSize().background(Color.Black)
+                .clickable { controlsVisible = !controlsVisible },
+        ) {
+            AndroidView(
+                factory = { viewContext ->
+                    PlayerView(viewContext).apply {
+                        player = videoPlayer
+                        useController = false
+                        resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+                        layoutParams = ViewGroup.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                        )
+                    }
+                },
+                update = { it.player = videoPlayer },
+                modifier = Modifier.fillMaxSize(),
+            )
+            if (loading) {
+                Text("Memuat video…", color = Color.White, modifier = Modifier.align(Alignment.Center))
+            } else if (error) {
+                Surface(
+                    color = Color(0xCC171717),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.align(Alignment.Center).padding(16.dp),
+                ) {
+                    Text("Video tidak dapat dimuat", color = Color.White, modifier = Modifier.padding(12.dp))
+                }
+            }
+            if (controlsVisible && !loading && !error) {
+                Row(
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box {
+                        IconButton(onClick = { qualityMenuExpanded = true }) {
+                            Icon(Icons.Default.Settings, contentDescription = "Kualitas video", tint = Color.White)
+                        }
+                        DropdownMenu(expanded = qualityMenuExpanded, onDismissRequest = { qualityMenuExpanded = false }) {
+                            DropdownMenuItem(
+                                text = { Text("Remember (" + selectedHeight + "p)") },
+                                onClick = { qualityMenuExpanded = false },
+                            )
+                            resolvedHeights.distinct().sorted().forEach { height ->
+                                DropdownMenuItem(
+                                    text = { Text(height.toString() + "p") },
+                                    onClick = {
+                                        selectedHeight = height
+                                        preferences.edit().putInt("preferred_height", height).apply()
+                                        qualityMenuExpanded = false
+                                    },
+                                )
+                            }
+                        }
+                    }
+                    IconButton(onClick = ::togglePlayback) {
+                        Icon(
+                            if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                            contentDescription = if (isPlaying) "Jeda" else "Putar",
+                            tint = Color.White,
+                        )
+                    }
+                    IconButton(onClick = { fullscreen = !fullscreen }) {
+                        Icon(
+                            if (isFullscreen) Icons.Default.FullscreenExit else Icons.Default.Fullscreen,
+                            contentDescription = if (isFullscreen) "Keluar layar penuh" else "Layar penuh",
+                            tint = Color.White,
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    Box(modifier = modifier.clip(RoundedCornerShape(36.dp)).background(Color.Black)) {
+        if (error && !loading) {
+            fallback()
+        } else if (!fullscreen) {
+            VideoSurface(isFullscreen = false)
+        }
+    }
+
+    if (fullscreen) {
+        Dialog(
+            onDismissRequest = { fullscreen = false },
+            properties = DialogProperties(usePlatformDefaultWidth = false),
+        ) {
+            Box(Modifier.fillMaxSize().background(Color.Black)) {
+                VideoSurface(isFullscreen = true)
+            }
+        }
+    }
+}
