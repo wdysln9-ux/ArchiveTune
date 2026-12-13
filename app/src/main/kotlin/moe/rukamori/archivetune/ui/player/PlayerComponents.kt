@@ -13,6 +13,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
@@ -3125,6 +3126,7 @@ fun V9PlayerContent(
     onCollapseClick: () -> Unit,
     onQueueClick: () -> Unit,
     onLyricsClick: () -> Unit,
+    lyricsSyncOffset: Int,
     onSliderValueChange: (Long) -> Unit,
     onSliderValueChangeFinished: () -> Unit,
     modifier: Modifier = Modifier,
@@ -4587,18 +4589,30 @@ fun V10PlayerContent(
         LandscapePlayerLayout(
             modifier = modifier,
             artwork = {
-                EditorialDieCutArt(
-                    artworkUrl = artworkUrl,
-                    mediaMetadataId = mediaMetadata.id,
-                    isPlaying = isPlaying,
-                    onTap = onPlayPauseClick,
-                    accent = accent,
-                    field = field,
-                    canSkipPrevious = canSkipPrevious,
-                    canSkipNext = canSkipNext,
-                    onSkipPrevious = playerConnection::seekToPrevious,
-                    onSkipNext = playerConnection::seekToNext,
-                )
+                Box(modifier = Modifier.fillMaxSize()) {
+                    EditorialDieCutArt(
+                        artworkUrl = artworkUrl,
+                        mediaMetadataId = mediaMetadata.id,
+                        videoId = mediaMetadata.id,
+                        isMusicVideo = mediaMetadata.isMusicVideo,
+                        audioPlayer = playerConnection.player,
+                        positionMs = sliderPosition ?: position,
+                        isPlaying = isPlaying,
+                        onTap = onPlayPauseClick,
+                        accent = accent,
+                        field = field,
+                        canSkipPrevious = canSkipPrevious,
+                        canSkipNext = canSkipNext,
+                        onSkipPrevious = playerConnection::seekToPrevious,
+                        onSkipNext = playerConnection::seekToNext,
+                    )
+                    AnimatedVisibility(
+                        visible = onLyricsClick.let { false },
+                        modifier = Modifier.fillMaxSize(),
+                        enter = fadeIn(tween(180)),
+                        exit = fadeOut(tween(180)),
+                    ) { }
+                }
             },
             controls = {
                 LandscapePlayerControls(
@@ -4792,18 +4806,30 @@ fun V10PlayerContent(
                 .weight(1.0f),
             contentAlignment = Alignment.Center
         ) {
-            EditorialDieCutArt(
-                artworkUrl = artworkUrl,
-                mediaMetadataId = mediaMetadata.id,
-                isPlaying = isPlaying,
-                onTap = onPlayPauseClick,
-                accent = accent,
-                field = field,
-                canSkipPrevious = canSkipPrevious,
-                canSkipNext = canSkipNext,
-                onSkipPrevious = { playerConnection.player.seekToPrevious() },
-                onSkipNext = { playerConnection.player.seekToNext() }
-            )
+            Box(modifier = Modifier.fillMaxSize()) {
+                EditorialDieCutArt(
+                    artworkUrl = artworkUrl,
+                    mediaMetadataId = mediaMetadata.id,
+                    videoId = mediaMetadata.id,
+                    isMusicVideo = mediaMetadata.isMusicVideo,
+                    audioPlayer = playerConnection.player,
+                    positionMs = sliderPosition ?: position,
+                    isPlaying = isPlaying,
+                    onTap = onPlayPauseClick,
+                    accent = accent,
+                    field = field,
+                    canSkipPrevious = canSkipPrevious,
+                    canSkipNext = canSkipNext,
+                    onSkipPrevious = { playerConnection.player.seekToPrevious() },
+                    onSkipNext = { playerConnection.player.seekToNext() }
+                )
+                AnimatedVisibility(
+                    visible = onLyricsClick.let { false },
+                    modifier = Modifier.fillMaxSize(),
+                    enter = fadeIn(tween(180)),
+                    exit = fadeOut(tween(180)),
+                ) { }
+            }
         }
 
         // ========== HEADLINE ==========
@@ -5034,6 +5060,10 @@ fun V10PlayerContent(
 private fun EditorialDieCutArt(
     artworkUrl: String?,
     mediaMetadataId: String,
+    videoId: String,
+    isMusicVideo: Boolean,
+    audioPlayer: Player,
+    positionMs: Long,
     isPlaying: Boolean,
     onTap: () -> Unit,
     accent: Color,
@@ -5113,19 +5143,45 @@ private fun EditorialDieCutArt(
                 .background(accent),
             contentAlignment = Alignment.Center
         ) {
-            if (artworkUrl != null) {
+            if (isMusicVideo) {
+                MusicVideoArtwork(
+                    videoId = videoId,
+                    isPlaying = isPlaying,
+                    audioPlayer = audioPlayer,
+                    positionMs = positionMs,
+                    modifier = Modifier.fillMaxSize(),
+                    clipShape = dieCutShape,
+                    fallback = {
+                        if (artworkUrl != null) {
+                            AsyncImage(
+                                model = artworkUrl,
+                                contentDescription = "Album Art",
+                                modifier = Modifier.fillMaxSize(),
+                                contentScale = ContentScale.Crop,
+                            )
+                        } else {
+                            Icon(
+                                painter = painterResource(R.drawable.music_note),
+                                contentDescription = null,
+                                tint = field,
+                                modifier = Modifier.size(artSize * 0.3f),
+                            )
+                        }
+                    },
+                )
+            } else if (artworkUrl != null) {
                 AsyncImage(
                     model = artworkUrl,
                     contentDescription = "Album Art",
                     modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop
+                    contentScale = ContentScale.Crop,
                 )
             } else {
                 Icon(
                     painter = painterResource(R.drawable.music_note),
                     contentDescription = null,
                     tint = field,
-                    modifier = Modifier.size(artSize * 0.3f)
+                    modifier = Modifier.size(artSize * 0.3f),
                 )
             }
         }
