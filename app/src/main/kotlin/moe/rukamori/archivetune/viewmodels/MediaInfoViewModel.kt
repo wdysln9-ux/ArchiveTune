@@ -177,7 +177,6 @@ class MediaInfoViewModel @Inject constructor(
             overview = ImmutableList.of(
                 MediaInfoDetail(R.string.song_title, local?.title ?: metadata?.title),
                 MediaInfoDetail(R.string.song_artists, artists),
-                MediaInfoDetail(R.string.media_id, videoId),
             ),
             quickFacts = ImmutableList.copyOf(facts),
             numbers = MediaInfoNumbers(
