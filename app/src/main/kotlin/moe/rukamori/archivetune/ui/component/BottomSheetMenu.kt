@@ -76,7 +76,7 @@ fun BottomSheetMenu(
 ) {
     val focusManager = LocalFocusManager.current
     val isTvDevice = LocalIsTvDevice.current
-    val sheetState = rememberModalBottomSheetState()
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     LaunchedEffect(state.isVisible) {
         if (state.isVisible) sheetState.expand()
