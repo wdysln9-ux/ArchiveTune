@@ -3211,6 +3211,7 @@ fun V9PlayerContent(
             onCollapseClick = onCollapseClick,
             onQueueClick = onQueueClick,
             onLyricsClick = onLyricsClick,
+            onMenuClick = onMenuClick,
             onTitleClick = onTitleClick,
             onArtistClick = onArtistClick,
             onPreviousClick = playerConnection::seekToPrevious,
@@ -3294,6 +3295,7 @@ private fun V9PortraitContent(
     onCollapseClick: () -> Unit,
     onQueueClick: () -> Unit,
     onLyricsClick: () -> Unit,
+    onMenuClick: () -> Unit,
     onPreviousClick: () -> Unit,
     onPlayPauseClick: () -> Unit,
     onNextClick: () -> Unit,
@@ -3334,6 +3336,7 @@ private fun V9PortraitContent(
                 onCollapseClick = onCollapseClick,
                 onLyricsClick = onLyricsClick,
                 onQueueClick = onQueueClick,
+                onMenuClick = onMenuClick,
             )
 
             Spacer(Modifier.height(headerGap))
@@ -3701,6 +3704,14 @@ private fun V9Header(
                 iconColor = iconColor,
                 shape = RoundedCornerShape(22.dp),
                 onClick = onMenuClick,
+            )
+            V9HeaderButton(
+                iconRes = R.drawable.lyrics,
+                contentDescription = stringResource(R.string.lyrics),
+                containerColor = containerColor,
+                iconColor = iconColor,
+                shape = RoundedCornerShape(22.dp),
+                onClick = onLyricsClick,
             )
         }
     }
