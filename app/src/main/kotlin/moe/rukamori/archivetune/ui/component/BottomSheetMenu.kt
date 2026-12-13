@@ -18,7 +18,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
@@ -74,6 +76,11 @@ fun BottomSheetMenu(
 ) {
     val focusManager = LocalFocusManager.current
     val isTvDevice = LocalIsTvDevice.current
+    val sheetState = rememberModalBottomSheetState()
+
+    LaunchedEffect(state.isVisible) {
+        if (state.isVisible) sheetState.expand()
+    }
 
     state.dialogContent?.invoke()
 
@@ -83,6 +90,7 @@ fun BottomSheetMenu(
                 if (!isTvDevice) focusManager.clearFocus()
                 state.isVisible = false
             },
+            sheetState = sheetState,
             containerColor = background,
             contentColor = MaterialTheme.colorScheme.onSurface,
             dragHandle = {
