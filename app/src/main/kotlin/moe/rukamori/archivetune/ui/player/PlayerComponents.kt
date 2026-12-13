@@ -3718,6 +3718,66 @@ private fun V9Header(
 }
 
 @Composable
+private fun V9Header(
+    textColor: Color,
+    containerColor: Color,
+    iconColor: Color,
+    onCollapseClick: () -> Unit,
+    onLyricsClick: () -> Unit,
+    onQueueClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        V9HeaderButton(
+            iconRes = R.drawable.expand_more,
+            contentDescription = null,
+            containerColor = containerColor,
+            iconColor = iconColor,
+            shape = CircleShape,
+            onClick = onCollapseClick,
+        )
+
+        Text(
+            text = stringResource(R.string.now_playing),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = textColor,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .basicMarquee(),
+        )
+
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            V9HeaderButton(
+                iconRes = R.drawable.lyrics,
+                contentDescription = stringResource(R.string.lyrics),
+                containerColor = containerColor,
+                iconColor = iconColor,
+                shape = RoundedCornerShape(22.dp),
+                onClick = onLyricsClick,
+            )
+            V9HeaderButton(
+                iconRes = R.drawable.queue_music,
+                contentDescription = stringResource(R.string.queue),
+                containerColor = containerColor,
+                iconColor = iconColor,
+                shape = RoundedCornerShape(22.dp),
+                onClick = onQueueClick,
+            )
+        }
+    }
+}
+
+@Composable
 private fun V9HeaderButton(
     iconRes: Int,
     contentDescription: String?,
@@ -4653,7 +4713,7 @@ fun V10PlayerContent(
                         )
                     },
                 ) {
-                    V9Header(
+                    V10Header(
                         textColor = accent,
                         containerColor = accent.copy(alpha = 0.16f),
                         iconColor = accent,
