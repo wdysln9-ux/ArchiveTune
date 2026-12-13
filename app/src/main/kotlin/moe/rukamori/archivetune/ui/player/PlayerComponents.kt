@@ -2248,6 +2248,10 @@ fun V8PlayerContent(
             subtitle = subtitle,
             artists = mediaMetadata.artists,
             artworkUrl = artworkUrl,
+            videoId = mediaMetadata.id,
+            isMusicVideo = mediaMetadata.isMusicVideo,
+            audioPlayer = playerConnection.player,
+            positionMs = position,
             canvasSource = canvasSource,
             canvasPrimaryUrl = canvasPrimaryUrl,
             canvasFallbackUrl = canvasFallbackUrl,
@@ -2335,6 +2339,10 @@ private fun V8PortraitContent(
     subtitle: String,
     artists: List<MediaMetadata.Artist>,
     artworkUrl: String?,
+    videoId: String,
+    isMusicVideo: Boolean,
+    audioPlayer: androidx.media3.common.Player,
+    positionMs: Long,
     canvasSource: CanvasSource?,
     canvasPrimaryUrl: String?,
     canvasFallbackUrl: String?,
@@ -3334,6 +3342,10 @@ private fun V9PortraitContent(
             ) {
                 V9Artwork(
                     artworkUrl = artworkUrl,
+                    videoId = videoId,
+                    isMusicVideo = isMusicVideo,
+                    audioPlayer = audioPlayer,
+                    positionMs = positionMs,
                     canvasSource = canvasSource,
                     canvasPrimaryUrl = canvasPrimaryUrl,
                     canvasFallbackUrl = canvasFallbackUrl,
@@ -3533,6 +3545,10 @@ private fun V9LandscapeContent(
         ) {
             V9Artwork(
                 artworkUrl = artworkUrl,
+                videoId = videoId,
+                isMusicVideo = isMusicVideo,
+                audioPlayer = audioPlayer,
+                positionMs = positionMs,
                 canvasSource = canvasSource,
                 canvasPrimaryUrl = canvasPrimaryUrl,
                 canvasFallbackUrl = canvasFallbackUrl,
@@ -3711,6 +3727,10 @@ private fun V9HeaderButton(
 @Composable
 private fun V9Artwork(
     artworkUrl: String?,
+    videoId: String,
+    isMusicVideo: Boolean,
+    audioPlayer: androidx.media3.common.Player,
+    positionMs: Long,
     canvasSource: CanvasSource?,
     canvasPrimaryUrl: String?,
     canvasFallbackUrl: String?,
@@ -3721,29 +3741,52 @@ private fun V9Artwork(
 ) {
     val artworkRequest = rememberOfflineArtworkImageRequest(artworkUrl)
     val baseModifier = if (size != null) Modifier.size(size) else Modifier
-    Box(
-        modifier =
-            modifier
+    if (isMusicVideo) {
+        MusicVideoArtwork(
+            videoId = videoId,
+            isPlaying = isPlaying,
+            audioPlayer = audioPlayer,
+            positionMs = positionMs,
+            modifier = modifier.then(baseModifier),
+            fallback = {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clip(RoundedCornerShape(36.dp))
+                        .background(placeholderColor),
+                ) {
+                    AsyncImage(
+                        model = artworkRequest,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+            },
+        )
+    } else {
+        Box(
+            modifier = modifier
                 .then(baseModifier)
                 .clip(RoundedCornerShape(36.dp))
                 .background(placeholderColor),
-    ) {
-        AsyncImage(
-            model = artworkRequest,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize(),
-        )
-
-        if (!canvasPrimaryUrl.isNullOrBlank() || !canvasFallbackUrl.isNullOrBlank()) {
-            CanvasArtworkPlayer(
-                source = canvasSource,
-                primaryUrl = canvasPrimaryUrl,
-                fallbackUrl = canvasFallbackUrl,
-                isPlaying = isPlaying,
-                resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM,
+        ) {
+            AsyncImage(
+                model = artworkRequest,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
             )
+            if (!canvasPrimaryUrl.isNullOrBlank() || !canvasFallbackUrl.isNullOrBlank()) {
+                CanvasArtworkPlayer(
+                    source = canvasSource,
+                    primaryUrl = canvasPrimaryUrl,
+                    fallbackUrl = canvasFallbackUrl,
+                    isPlaying = isPlaying,
+                    resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
         }
     }
 }
