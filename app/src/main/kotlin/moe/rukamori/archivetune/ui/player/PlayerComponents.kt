@@ -3758,20 +3758,20 @@ private fun V10Header(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             V9HeaderButton(
-                iconRes = R.drawable.lyrics,
-                contentDescription = stringResource(R.string.lyrics),
-                containerColor = containerColor,
-                iconColor = iconColor,
-                shape = RoundedCornerShape(22.dp),
-                onClick = onLyricsClick,
-            )
-            V9HeaderButton(
                 iconRes = R.drawable.queue_music,
                 contentDescription = stringResource(R.string.queue),
                 containerColor = containerColor,
                 iconColor = iconColor,
                 shape = RoundedCornerShape(22.dp),
                 onClick = onQueueClick,
+            )
+            V9HeaderButton(
+                iconRes = R.drawable.lyrics,
+                contentDescription = stringResource(R.string.lyrics),
+                containerColor = containerColor,
+                iconColor = iconColor,
+                shape = RoundedCornerShape(22.dp),
+                onClick = onLyricsClick,
             )
         }
     }
@@ -5141,6 +5141,39 @@ fun V10PlayerContent(
             }
 
             Spacer(modifier = Modifier.height(8.dp))
+
+            // Editorial quick actions: like, playlist, shuffle, repeat, lyrics.
+            val shuffleEnabled by playerConnection.shuffleModeEnabled.collectAsState()
+            val repeatMode by playerConnection.repeatMode.collectAsState()
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                IconButton(onClick = onToggleLike) {
+                    Icon(
+                        painter = painterResource(if (liked) R.drawable.favorite else R.drawable.favorite_border),
+                        contentDescription = stringResource(if (liked) R.string.action_remove_like else R.string.action_like),
+                        tint = accent,
+                    )
+                }
+                IconButton(onClick = onAddToPlaylistClick) {
+                    Icon(painter = painterResource(R.drawable.library_add), contentDescription = stringResource(R.string.add_to_playlist), tint = accent)
+                }
+                IconButton(onClick = { playerConnection.player.shuffleModeEnabled = !shuffleEnabled }) {
+                    Icon(painter = painterResource(R.drawable.shuffle), contentDescription = stringResource(R.string.shuffle), tint = accent.copy(alpha = if (shuffleEnabled) 1f else 0.45f))
+                }
+                IconButton(onClick = { playerConnection.player.toggleRepeatMode() }) {
+                    Icon(
+                        painter = painterResource(if (repeatMode == Player.REPEAT_MODE_ONE) R.drawable.repeat_one else R.drawable.repeat),
+                        contentDescription = stringResource(R.string.repeat),
+                        tint = accent.copy(alpha = if (repeatMode == Player.REPEAT_MODE_OFF) 0.45f else 1f),
+                    )
+                }
+                IconButton(onClick = onLyricsClick) {
+                    Icon(painter = painterResource(R.drawable.lyrics), contentDescription = stringResource(R.string.lyrics), tint = accent)
+                }
+            }
         }
     }
 }
