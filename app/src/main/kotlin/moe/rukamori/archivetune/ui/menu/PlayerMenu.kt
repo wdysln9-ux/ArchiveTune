@@ -108,6 +108,7 @@ import moe.rukamori.archivetune.ui.component.menuEntrance
 import moe.rukamori.archivetune.ui.component.rememberControlledSliderState
 import moe.rukamori.archivetune.ui.component.toMenuAction
 import moe.rukamori.archivetune.ui.player.rememberDeviceMusicVolumeController
+import moe.rukamori.archivetune.ui.player.fetchMusicVideoViewCount
 import moe.rukamori.archivetune.ui.utils.navigateToAlbum
 import moe.rukamori.archivetune.ui.utils.navigateToArtist
 import moe.rukamori.archivetune.utils.ExternalDownloaderLaunchResult
@@ -344,9 +345,25 @@ fun PlayerMenu(
             mediaMetadata.title.ifBlank { context.getString(R.string.no_title) }
         }
 
+    var songViewCount by remember(mediaMetadata.id) {
+        mutableStateOf<Long?>(null)
+    }
+    LaunchedEffect(mediaMetadata.id, isLocalMedia) {
+        songViewCount = null
+        if (!isLocalMedia) {
+            songViewCount = fetchMusicVideoViewCount(mediaMetadata.id)
+        }
+    }
+
     val nowPlayingSubtitle =
-        remember(mediaMetadata.artists) {
-            mediaMetadata.artists.joinToString(separator = " • ") { it.name }
+        remember(mediaMetadata.artists, songViewCount) {
+            buildString {
+                append(mediaMetadata.artists.joinToString(separator = " • ") { it.name })
+                songViewCount?.takeIf { it >= 0L }?.let { count ->
+                    if (isNotEmpty()) append(" • ")
+                    append(formatCompactViewCount(count))
+                }
+            }
         }
 
     val playerThumbnails = remember(mediaMetadata.thumbnailUrl) { listOfNotNull(mediaMetadata.thumbnailUrl) }
@@ -1085,6 +1102,22 @@ fun TempoPitchDialog(onDismiss: () -> Unit) {
             }
         },
     )
+}
+
+private fun formatCompactViewCount(count: Long): String {
+    val (divisor, suffix) =
+        when {
+            count >= 1_000_000_000L -> 1_000_000_000.0 to "M"
+            count >= 1_000_000L -> 1_000_000.0 to "jt"
+            count >= 1_000L -> 1_000.0 to "rb"
+            else -> return count.toString()
+        }
+    val value = count / divisor
+    val rounded = kotlin.math.round(value * 10.0) / 10.0
+    val number =
+        if (rounded % 1.0 == 0.0) rounded.toLong().toString()
+        else String.format(Locale.US, "%.1f", rounded)
+    return number + suffix
 }
 
 private enum class PitchMode {
