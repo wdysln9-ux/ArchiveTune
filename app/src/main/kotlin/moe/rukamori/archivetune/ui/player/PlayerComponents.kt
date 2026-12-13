@@ -5161,7 +5161,7 @@ fun V10PlayerContent(
                 IconButton(onClick = { playerConnection.player.toggleRepeatMode() }) {
                     Icon(
                         painter = painterResource(if (repeatMode == Player.REPEAT_MODE_ONE) R.drawable.repeat_one else R.drawable.repeat_on),
-                        contentDescription = stringResource(R.string.repeat),
+                        contentDescription = stringResource(if (repeatMode == Player.REPEAT_MODE_ONE) R.string.repeat_mode_one else R.string.repeat_mode_all),
                         tint = accent.copy(alpha = if (repeatMode == Player.REPEAT_MODE_OFF) 0.45f else 1f),
                     )
                 }
