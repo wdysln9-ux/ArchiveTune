@@ -358,9 +358,9 @@ fun PlayerMenu(
     val nowPlayingSubtitle =
         remember(mediaMetadata.artists, songViewCount) {
             buildString {
-                append(mediaMetadata.artists.joinToString(separator = " • ") { it.name })
+                append(mediaMetadata.artists.joinToString(separator = ", ") { it.name })
                 songViewCount?.takeIf { it >= 0L }?.let { count ->
-                    if (isNotEmpty()) append(" • ")
+                    if (isNotEmpty()) append(" · ")
                     append(formatCompactViewCount(count))
                 }
             }
