@@ -656,7 +656,6 @@ private fun detailIconRes(@StringRes labelRes: Int): Int =
     when (labelRes) {
         R.string.song_title -> R.drawable.music_note
         R.string.song_artists -> R.drawable.person
-        R.string.media_id -> R.drawable.link
         R.string.media_info_itag -> R.drawable.tune
         R.string.mime_type -> R.drawable.graphic_eq
         R.string.codecs -> R.drawable.equalizer
