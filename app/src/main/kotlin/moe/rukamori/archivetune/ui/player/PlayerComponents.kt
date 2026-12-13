@@ -3596,6 +3596,7 @@ private fun V9LandscapeContent(
                     onCollapseClick = onCollapseClick,
                     onLyricsClick = onLyricsClick,
                     onQueueClick = onQueueClick,
+                    onMenuClick = onMenuClick,
                 )
 
                 Spacer(Modifier.height(4.dp))
@@ -3616,7 +3617,7 @@ private fun V9LandscapeContent(
                     repeatMode = repeatMode,
                     onShuffleClick = onShuffleClick,
                     onRepeatClick = onRepeatClick,
-                    onMenuClick = onMenuClick,
+                    onLyricsClick = onLyricsClick,
                     activeColor = textBackgroundColor,
                     inactiveColor = textBackgroundColor.copy(alpha = 0.24f),
                     textColor = textBackgroundColor,
@@ -3652,6 +3653,7 @@ private fun V9Header(
     onCollapseClick: () -> Unit,
     onLyricsClick: () -> Unit,
     onQueueClick: () -> Unit,
+    onMenuClick: () -> Unit,
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -3685,20 +3687,20 @@ private fun V9Header(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             V9HeaderButton(
-                iconRes = R.drawable.lyrics,
-                contentDescription = stringResource(R.string.lyrics),
-                containerColor = containerColor,
-                iconColor = iconColor,
-                shape = RoundedCornerShape(22.dp),
-                onClick = onLyricsClick,
-            )
-            V9HeaderButton(
                 iconRes = R.drawable.queue_music,
                 contentDescription = stringResource(R.string.queue),
                 containerColor = containerColor,
                 iconColor = iconColor,
                 shape = RoundedCornerShape(22.dp),
                 onClick = onQueueClick,
+            )
+            V9HeaderButton(
+                iconRes = R.drawable.more_vert,
+                contentDescription = stringResource(R.string.more),
+                containerColor = containerColor,
+                iconColor = iconColor,
+                shape = RoundedCornerShape(22.dp),
+                onClick = onMenuClick,
             )
         }
     }
@@ -3919,7 +3921,7 @@ private fun V9BottomToggleRow(
     repeatMode: Int,
     onShuffleClick: () -> Unit,
     onRepeatClick: () -> Unit,
-    onMenuClick: () -> Unit,
+    onLyricsClick: () -> Unit,
     activeColor: Color,
     inactiveColor: Color,
     textColor: Color,
@@ -3982,9 +3984,9 @@ private fun V9BottomToggleRow(
                 activeContentColor = MaterialTheme.colorScheme.onPrimary,
                 inactiveColor = inactiveColor,
                 inactiveContentColor = textColor.copy(alpha = 0.6f),
-                onClick = onMenuClick,
-                iconId = R.drawable.more_vert,
-                contentDesc = stringResource(R.string.more)
+                onClick = onLyricsClick,
+                iconId = R.drawable.lyrics,
+                contentDesc = stringResource(R.string.lyrics)
             )
         }
     }
