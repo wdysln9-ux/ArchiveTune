@@ -3223,7 +3223,6 @@ fun V9PlayerContent(
             repeatMode = repeatMode,
             onShuffleClick = onShuffleClick,
             onRepeatClick = onRepeatClick,
-            onMenuClick = onMenuClick,
             modifier = modifier,
         )
     } else {
@@ -3253,6 +3252,7 @@ fun V9PlayerContent(
             onCollapseClick = onCollapseClick,
             onQueueClick = onQueueClick,
             onLyricsClick = onLyricsClick,
+            onMenuClick = onMenuClick,
             onTitleClick = onTitleClick,
             onArtistClick = onArtistClick,
             onPreviousClick = playerConnection::seekToPrevious,
@@ -4906,12 +4906,7 @@ fun V10PlayerContent(
                     onSkipPrevious = { playerConnection.player.seekToPrevious() },
                     onSkipNext = { playerConnection.player.seekToNext() }
                 )
-                AnimatedVisibility(
-                    visible = showInlineLyrics,
-                    modifier = Modifier.fillMaxSize(),
-                    enter = fadeIn(tween(180)),
-                    exit = fadeOut(tween(180)),
-                ) {
+                if (showInlineLyrics) {
                     EditorialInlineLyrics(
                         mediaMetadata = mediaMetadata,
                         durationMs = duration,
@@ -5165,7 +5160,7 @@ fun V10PlayerContent(
                 }
                 IconButton(onClick = { playerConnection.player.toggleRepeatMode() }) {
                     Icon(
-                        painter = painterResource(if (repeatMode == Player.REPEAT_MODE_ONE) R.drawable.repeat_one else R.drawable.repeat),
+                        painter = painterResource(if (repeatMode == Player.REPEAT_MODE_ONE) R.drawable.repeat_one else R.drawable.repeat_on),
                         contentDescription = stringResource(R.string.repeat),
                         tint = accent.copy(alpha = if (repeatMode == Player.REPEAT_MODE_OFF) 0.45f else 1f),
                     )
