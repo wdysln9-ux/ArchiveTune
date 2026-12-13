@@ -3126,6 +3126,7 @@ fun V9PlayerContent(
     onCollapseClick: () -> Unit,
     onQueueClick: () -> Unit,
     onLyricsClick: () -> Unit,
+    showInlineLyrics: Boolean,
     lyricsSyncOffset: Int,
     onSliderValueChange: (Long) -> Unit,
     onSliderValueChangeFinished: () -> Unit,
@@ -4607,11 +4608,20 @@ fun V10PlayerContent(
                         onSkipNext = playerConnection::seekToNext,
                     )
                     AnimatedVisibility(
-                        visible = onLyricsClick.let { false },
+                        visible = showInlineLyrics,
                         modifier = Modifier.fillMaxSize(),
                         enter = fadeIn(tween(180)),
                         exit = fadeOut(tween(180)),
-                    ) { }
+                    ) {
+                        EditorialInlineLyrics(
+                            mediaMetadata = mediaMetadata,
+                            durationMs = duration,
+                            sliderPosition = sliderPosition,
+                            lyricsSyncOffset = lyricsSyncOffset,
+                            textColor = accent,
+                            modifier = Modifier.fillMaxSize().background(field).padding(12.dp),
+                        )
+                    }
                 }
             },
             controls = {
@@ -4824,11 +4834,20 @@ fun V10PlayerContent(
                     onSkipNext = { playerConnection.player.seekToNext() }
                 )
                 AnimatedVisibility(
-                    visible = onLyricsClick.let { false },
+                    visible = showInlineLyrics,
                     modifier = Modifier.fillMaxSize(),
                     enter = fadeIn(tween(180)),
                     exit = fadeOut(tween(180)),
-                ) { }
+                ) {
+                    EditorialInlineLyrics(
+                        mediaMetadata = mediaMetadata,
+                        durationMs = duration,
+                        sliderPosition = sliderPosition,
+                        lyricsSyncOffset = lyricsSyncOffset,
+                        textColor = accent,
+                        modifier = Modifier.fillMaxSize().background(field).padding(12.dp),
+                    )
+                }
             }
         }
 
