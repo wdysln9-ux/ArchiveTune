@@ -218,13 +218,6 @@ fun LyricsScreen(
 
     val playbackState by playerConnection.playbackState.collectAsStateWithLifecycle()
     val isPlaying by playerConnection.isPlaying.collectAsStateWithLifecycle()
-    val deviceMusicVolumeController = rememberDeviceMusicVolumeController()
-    val onVolumeChange =
-        remember(deviceMusicVolumeController) {
-            { volume: Float ->
-                deviceMusicVolumeController.setVolumeFraction(volume)
-            }
-        }
     val currentLyrics by playerConnection.currentLyrics.collectAsStateWithLifecycle(initialValue = null)
     val lyricsRenderState by lyricsRenderViewModel.state.collectAsStateWithLifecycle()
     val lyricsSourceLabel =
@@ -585,7 +578,6 @@ fun LyricsScreen(
                                 sliderPosition = sliderPosition,
                                 isPlaying = isPlaying,
                                 isLoading = isLoading,
-                                volume = deviceMusicVolumeController.volumeFraction,
                                 onPositionChange = { sliderPosition = it },
                                 onPositionChangeFinished = {
                                     sliderPosition?.let {
@@ -594,7 +586,6 @@ fun LyricsScreen(
                                     }
                                     sliderPosition = null
                                 },
-                                onVolumeChange = onVolumeChange,
                                 onPreviousClick = {
                                     hapticClick()
                                     playerConnection.seekToPrevious()
@@ -660,7 +651,6 @@ fun LyricsScreen(
                         sliderPosition = sliderPosition,
                         isPlaying = isPlaying,
                         isLoading = isLoading,
-                        volume = deviceMusicVolumeController.volumeFraction,
                         onPositionChange = { sliderPosition = it },
                         onPositionChangeFinished = {
                             sliderPosition?.let {
@@ -669,7 +659,6 @@ fun LyricsScreen(
                             }
                             sliderPosition = null
                         },
-                        onVolumeChange = onVolumeChange,
                         onPreviousClick = {
                             hapticClick()
                             playerConnection.seekToPrevious()
@@ -1037,10 +1026,8 @@ private fun AppleMusicControls(
     sliderPosition: Long?,
     isPlaying: Boolean,
     isLoading: Boolean,
-    volume: Float,
     onPositionChange: (Long) -> Unit,
     onPositionChangeFinished: () -> Unit,
-    onVolumeChange: (Float) -> Unit,
     onPreviousClick: () -> Unit,
     onPlayPauseClick: () -> Unit,
     onNextClick: () -> Unit,
@@ -1174,39 +1161,6 @@ private fun AppleMusicControls(
                 touchSize = 68.dp,
                 foregroundColor = foregroundColor,
                 onClick = onNextClick,
-            )
-        }
-
-        Row(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(top = 26.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.volume_off),
-                contentDescription = stringResource(R.string.minimum_volume),
-                tint = foregroundColor.copy(alpha = 0.66f),
-                modifier = Modifier.size(17.dp),
-            )
-            AppleMusicSlider(
-                value = volume.coerceIn(0f, 1f),
-                valueRange = 0f..1f,
-                activeColor = foregroundColor.copy(alpha = 0.88f),
-                inactiveColor = foregroundColor.copy(alpha = 0.24f),
-                onValueChange = onVolumeChange,
-                onValueChangeFinished = {},
-                modifier =
-                    Modifier
-                        .weight(1f)
-                        .padding(horizontal = 16.dp),
-            )
-            Icon(
-                painter = painterResource(R.drawable.volume_up),
-                contentDescription = stringResource(R.string.maximum_volume),
-                tint = foregroundColor.copy(alpha = 0.66f),
-                modifier = Modifier.size(19.dp),
             )
         }
 
