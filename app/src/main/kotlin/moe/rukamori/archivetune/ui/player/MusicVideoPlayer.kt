@@ -39,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -132,6 +133,7 @@ internal fun MusicVideoArtwork(
     audioPlayer: Player,
     positionMs: Long,
     modifier: Modifier = Modifier,
+    clipShape: Shape = RoundedCornerShape(36.dp),
     fallback: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
@@ -286,7 +288,7 @@ internal fun MusicVideoArtwork(
         }
     }
 
-    Box(modifier = modifier.clip(RoundedCornerShape(36.dp)).background(Color.Black)) {
+    Box(modifier = modifier.clip(clipShape).background(Color.Black)) {
         if (error && !loading) {
             fallback()
         } else if (!fullscreen) {
