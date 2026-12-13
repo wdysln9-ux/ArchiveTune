@@ -246,6 +246,15 @@ private fun MediaInfoContent(
                 ) {
                     when (tab) {
                         MediaInfoTab.Information -> {
+                            if (model.statistics is MediaInfoState.Success) {
+                                MediaInfoNumbersBoard(numbers = model.numbers)
+                            } else {
+                                MediaInfoStatusPanel(
+                                    title = stringResource(R.string.numbers),
+                                    state = model.statistics,
+                                    onRetry = onRetry,
+                                )
+                            }
                             MediaInfoDetailGroup(items = model.overview, onCopy = onCopy)
                             when (val description = model.descriptionState) {
                                 is MediaInfoState.Success -> MediaInfoLinerNotes(
@@ -286,18 +295,6 @@ private fun MediaInfoContent(
                                     onRetry = onRetry,
                                 )
                                 MediaInfoState.Empty -> Unit
-                            }
-                        }
-
-                        MediaInfoTab.Numbers -> {
-                            if (model.statistics is MediaInfoState.Success) {
-                                MediaInfoNumbersBoard(numbers = model.numbers)
-                            } else {
-                                MediaInfoStatusPanel(
-                                    title = stringResource(R.string.numbers),
-                                    state = model.statistics,
-                                    onRetry = onRetry,
-                                )
                             }
                         }
                     }
@@ -567,7 +564,6 @@ private fun MediaInfoTab.iconRes(): Int =
     when (this) {
         MediaInfoTab.Information -> R.drawable.info
         MediaInfoTab.Details -> R.drawable.tune
-        MediaInfoTab.Numbers -> R.drawable.stats
     }
 
 @Composable
