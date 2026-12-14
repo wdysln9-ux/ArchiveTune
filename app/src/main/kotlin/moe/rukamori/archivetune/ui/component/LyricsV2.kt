@@ -704,6 +704,12 @@ fun LyricsV2(
                             }
                         }
 
+                        // Keep completed lyrics as dim as the immediately upcoming line.
+                        // Do not let older lines become brighter or darker based on their distance.
+                        isPast -> {
+                            0.52f
+                        }
+
                         distanceFromActive == 1 -> {
                             0.52f
                         }
