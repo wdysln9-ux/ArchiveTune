@@ -68,7 +68,7 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.ConcurrentHashMap
 
 private object MusicVideoStreamResolver {
-    data class Stream(val url: String, val heights: List<Int>)
+    data class Stream(val url: String, val heights: List<Int>, val aspectRatio: Float)
     private const val USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Firefox/128.0"
     private val http = OkHttpClient.Builder()
         .followRedirects(true)
@@ -125,15 +125,22 @@ private object MusicVideoStreamResolver {
     suspend fun resolve(videoId: String, preferredHeight: Int): Stream = withContext(Dispatchers.IO) {
         initialize()
         val info = StreamInfo.getInfo("https://www.youtube.com/watch?v=$videoId")
+        // YouTube increasingly serves video-only streams. Audio is already handled
+        // by ArchiveTune's main player, so these streams are fully usable here.
         val streams = info.videoStreams
-            .filter { it.isUrl && !it.isVideoOnly && it.content.isNotBlank() }
+            .filter { it.isUrl && it.content.isNotBlank() && it.height > 0 }
             .sortedBy { it.height }
         if (streams.isEmpty()) throw IOException("YouTube tidak menyediakan video dengan audio terpasang.")
         val heights = streams.map { it.height }.distinct()
         val selected = streams.filter { it.height <= preferredHeight }.maxByOrNull { it.height }
             ?: streams.minByOrNull { it.height }
             ?: throw IOException("Resolusi video tidak tersedia.")
-        Stream(selected.content, heights)
+        val aspectRatio = if (selected.width > 0 && selected.height > 0) {
+            selected.width.toFloat() / selected.height.toFloat()
+        } else {
+            16f / 9f
+        }
+        Stream(selected.content, heights, aspectRatio)
     }
 }
 
@@ -166,6 +173,7 @@ internal fun MusicVideoArtwork(
     var qualityMenuExpanded by remember { mutableStateOf(false) }
     var fullscreen by remember(videoId) { mutableStateOf(false) }
     var resolvedHeights by remember(videoId) { mutableStateOf(listOf(360, 480, 720, 1080)) }
+    var videoAspectRatio by remember(videoId) { mutableStateOf(16f / 9f) }
 
     val videoPlayer = remember(context) {
         val httpFactory = DefaultHttpDataSource.Factory()
@@ -191,6 +199,7 @@ internal fun MusicVideoArtwork(
             val resolved = MusicVideoStreamResolver.resolve(videoId, selectedHeight)
             stream = resolved
             resolvedHeights = resolved.heights
+            videoAspectRatio = resolved.aspectRatio
             videoPlayer.setMediaItem(MediaItem.fromUri(resolved.url))
             videoPlayer.prepare()
             videoPlayer.seekTo(positionMs.coerceAtLeast(0L))
