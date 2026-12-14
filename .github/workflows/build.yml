@@ -232,55 +232,25 @@ jobs:
           find app/build/outputs/apk -maxdepth 8 -type d -print || true
           exit 1
 
-      - name: Sign APK
+      - name: Sign APK with temporary Android debug key
         shell: bash
         env:
           RELEASE_DIR: ${{ steps.release_dir.outputs.release_dir }}
           BUILD_TOOLS_VERSION: 35.0.0
-          KEYSTORE_B64: ${{ secrets.KEYSTORE }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          STORE_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_PASS_INPUT: ${{ secrets.KEY_PASSWORD }}
         run: |
           set -euo pipefail
           BUILD_TOOLS="${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/${BUILD_TOOLS_VERSION}"
-          KEYSTORE_FILE="$RUNNER_TEMP/release.keystore"
-          trap 'rm -f "$KEYSTORE_FILE"' EXIT
+          KEYSTORE_FILE="$RUNNER_TEMP/archive-tune-debug.keystore"
 
-          for name in KEYSTORE_B64 KEY_ALIAS STORE_PASS; do
-            if [ -z "${!name}" ]; then
-              echo "::error::Signing secret for $name is empty"
-              exit 1
-            fi
-          done
-
-          if ! printf '%s' "$KEYSTORE_B64" | sed '/^-----/d' | tr -d '[:space:]' | base64 -d > "$KEYSTORE_FILE" 2>/dev/null \
-            || [ ! -s "$KEYSTORE_FILE" ]; then
-            echo "::error::KEYSTORE secret is not valid base64. Encode the keystore file as a single base64 string (e.g. 'base64 -w 0 release.keystore')."
-            exit 1
-          fi
-
-          if ! LIST_OUTPUT="$(keytool -list -v -keystore "$KEYSTORE_FILE" -storepass:env STORE_PASS 2>&1)"; then
-            echo "::error::keytool could not open the keystore. Either KEYSTORE is not a keystore file or KEYSTORE_PASSWORD is wrong."
-            printf '%s\n' "$LIST_OUTPUT" | grep -iE 'exception|error' | head -n 5 || true
-            exit 1
-          fi
-
-          STORE_TYPE="$(printf '%s\n' "$LIST_OUTPUT" | sed -n 's/^Keystore type: *//p' | head -n 1)"
-          echo "Keystore type: ${STORE_TYPE:-unknown}"
-
-          if ! keytool -list -keystore "$KEYSTORE_FILE" -storepass:env STORE_PASS -alias "$KEY_ALIAS" > /dev/null 2>&1; then
-            echo "::error::KEY_ALIAS was not found in the keystore. Available aliases:"
-            printf '%s\n' "$LIST_OUTPUT" | sed -n 's/^Alias name: */  - /p'
-            exit 1
-          fi
-
-          KEY_PASS="${KEY_PASS_INPUT:-$STORE_PASS}"
-          if [ "${STORE_TYPE^^}" = "PKCS12" ] && [ "$KEY_PASS" != "$STORE_PASS" ]; then
-            echo "::warning::Keystore is PKCS12, which uses the store password for keys; ignoring KEY_PASSWORD."
-            KEY_PASS="$STORE_PASS"
-          fi
-          export KEY_PASS
+          keytool -genkeypair -v \
+            -keystore "$KEYSTORE_FILE" \
+            -storepass android \
+            -keypass android \
+            -alias androiddebugkey \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
 
           mapfile -t UNSIGNED_APKS < <(find "$RELEASE_DIR" -maxdepth 1 -type f -name "*-unsigned.apk" | sort)
           if [ "${#UNSIGNED_APKS[@]}" -eq 0 ]; then
@@ -289,7 +259,6 @@ jobs:
           fi
 
           for apk in "${UNSIGNED_APKS[@]}"; do
-            echo "Signing $(basename "$apk")"
             aligned="${apk%.apk}-aligned.apk"
             if "$BUILD_TOOLS/zipalign" -c 4 "$apk" > /dev/null 2>&1; then
               cp "$apk" "$aligned"
@@ -299,15 +268,16 @@ jobs:
             signed="${apk%-unsigned.apk}-signed.apk"
             "$BUILD_TOOLS/apksigner" sign \
               --ks "$KEYSTORE_FILE" \
-              --ks-key-alias "$KEY_ALIAS" \
-              --ks-pass env:STORE_PASS \
-              --key-pass env:KEY_PASS \
+              --ks-key-alias androiddebugkey \
+              --ks-pass pass:android \
+              --key-pass pass:android \
               --out "$signed" \
               "$aligned"
             rm -f "$aligned" "${signed}.idsig"
             "$BUILD_TOOLS/apksigner" verify "$signed"
           done
-      
+          rm -f "$KEYSTORE_FILE"
+
       - name: Move signed APK
         shell: bash
         run: |
