@@ -3338,7 +3338,7 @@ private fun V9PortraitContent(
                 onLyricsClick = onLyricsClick,
                 onQueueClick = onQueueClick,
                 onMenuClick = onMenuClick,
-                showLyrics = true,
+                showLyrics = false,
             )
 
             Spacer(Modifier.height(headerGap))
@@ -5279,7 +5279,7 @@ private fun EditorialDieCutArt(
                     scaleX = artScale
                     scaleY = artScale
                 }
-                .clip(if (isMusicVideo) RoundedCornerShape(28.dp) else dieCutShape)
+                .clip(if (isMusicVideo) RectangleShape else dieCutShape)
                 .background(accent),
             contentAlignment = Alignment.Center
         ) {
@@ -5290,7 +5290,7 @@ private fun EditorialDieCutArt(
                     audioPlayer = audioPlayer,
                     positionMs = positionMs,
                     modifier = Modifier.fillMaxSize(),
-                    clipShape = if (isMusicVideo) RoundedCornerShape(28.dp) else dieCutShape,
+                    clipShape = if (isMusicVideo) RectangleShape else dieCutShape,
                     onAspectRatioChanged = { videoAspectRatio = it },
                     fallback = {
                         if (artworkUrl != null) {
