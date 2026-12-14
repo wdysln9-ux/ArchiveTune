@@ -163,6 +163,7 @@ import moe.rukamori.archivetune.viewmodels.CanvasPlaybackViewModel
 import moe.rukamori.archivetune.viewmodels.CanvasPlaybackState
 import moe.rukamori.archivetune.viewmodels.ImmersivePlayerViewModel
 import moe.rukamori.archivetune.viewmodels.LyricsSyncOffsetViewModel
+import moe.rukamori.archivetune.viewmodels.LyricsRenderViewModel
 import moe.rukamori.archivetune.viewmodels.QueueViewModel
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import moe.rukamori.archivetune.constants.BackdropBlurAmountKey
@@ -171,6 +172,8 @@ import moe.rukamori.archivetune.constants.BlurRadiusKey
 import moe.rukamori.archivetune.constants.DarkModeKey
 import moe.rukamori.archivetune.constants.DisableBlurKey
 import moe.rukamori.archivetune.constants.EnableHapticFeedbackKey
+import moe.rukamori.archivetune.constants.LyricsControlsVisibility
+import moe.rukamori.archivetune.constants.LyricsControlsVisibilityKey
 import moe.rukamori.archivetune.constants.NavigationBarMode
 import moe.rukamori.archivetune.constants.PlayerBackgroundStyle
 import moe.rukamori.archivetune.constants.PlayerBackgroundStyleKey
@@ -199,6 +202,7 @@ import moe.rukamori.archivetune.ui.component.LocalMenuState
 import moe.rukamori.archivetune.ui.component.EXPANDED_ANCHOR
 import moe.rukamori.archivetune.ui.menu.AddToPlaylistDialog
 import moe.rukamori.archivetune.ui.menu.PlayerMenu
+import moe.rukamori.archivetune.ui.menu.LyricsMenu
 import moe.rukamori.archivetune.ui.player.immersive.ImmersivePlayerEvent
 import moe.rukamori.archivetune.ui.player.immersive.ImmersivePlayerScreen
 import moe.rukamori.archivetune.ui.screens.LOGIN_ROUTE
@@ -503,6 +507,29 @@ fun BottomSheetPlayer(
     }
     val lyricsSyncOffsetState by lyricsSyncOffsetViewModel.state.collectAsStateWithLifecycle()
     val lyricsSyncOffset = lyricsSyncOffsetState.offsetFor(mediaMetadata?.id)
+    val lyricsControlsVisibilityState =
+        rememberEnumPreference(LyricsControlsVisibilityKey, LyricsControlsVisibility.SHOW)
+    val lyricsRenderViewModel: LyricsRenderViewModel = hiltViewModel()
+    val showLyricsMenu: () -> Unit = {
+        mediaMetadata?.let { metadata ->
+            menuState.show {
+                LyricsMenu(
+                    lyricsProvider = { currentLyricsEntity },
+                    mediaMetadataProvider = { metadata },
+                    lyricsSyncOffset = lyricsSyncOffset,
+                    onLyricsSyncOffsetChange = { offset ->
+                        lyricsSyncOffsetViewModel.setOffset(metadata.id, offset)
+                    },
+                    controlsVisibilityState = lyricsControlsVisibilityState,
+                    onControlsVisibilityChange = { visibility ->
+                        lyricsControlsVisibilityState.value = visibility
+                    },
+                    onDismiss = menuState::dismiss,
+                    lyricsRenderViewModel = lyricsRenderViewModel,
+                )
+            }
+        }
+    }
     var sliderPosition by remember(mediaMetadata?.id) {
         mutableStateOf<Long?>(null)
     }
@@ -1391,6 +1418,7 @@ fun BottomSheetPlayer(
                         onCollapseClick = { state.collapseSoft() },
                         onQueueClick = openQueue,
                         onLyricsClick = { isLyricsScreenVisible = !isLyricsScreenVisible },
+                        onLyricsLongClick = showLyricsMenu,
 
                         showInlineLyrics = isLyricsScreenVisible,
 
@@ -1646,6 +1674,7 @@ fun BottomSheetPlayer(
                             onCollapseClick = { state.collapseSoft() },
                             onQueueClick = openQueue,
                             onLyricsClick = { isLyricsScreenVisible = !isLyricsScreenVisible },
+                            onLyricsLongClick = showLyricsMenu,
                             showInlineLyrics = isLyricsScreenVisible,
                             lyricsSyncOffset = lyricsSyncOffset,
                             onSliderValueChange = onSliderValueChange,
