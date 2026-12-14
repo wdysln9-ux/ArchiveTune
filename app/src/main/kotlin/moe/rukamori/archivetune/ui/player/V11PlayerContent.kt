@@ -230,6 +230,8 @@ fun V11PlayerContent(
     onCollapseClick: () -> Unit,
     onQueueClick: () -> Unit,
     onLyricsClick: () -> Unit,
+    showInlineLyrics: Boolean,
+    lyricsSyncOffset: Int,
     onSliderValueChange: (Long) -> Unit,
     onSliderValueChangeFinished: () -> Unit,
     onSleepTimerClick: () -> Unit,
@@ -361,6 +363,17 @@ fun V11PlayerContent(
                         contentAlignment = Alignment.Center,
                     ) {
                         artwork(min(maxWidth, maxHeight) * 0.82f)
+                        if (showInlineLyrics) {
+                            EditorialInlineLyrics(
+                                mediaMetadata = mediaMetadata,
+                                durationMs = duration,
+                                sliderPosition = sliderPosition,
+                                lyricsSyncOffset = lyricsSyncOffset,
+                                textColor = palette.onField,
+                                focusAnchorFraction = 0.45f,
+                                modifier = Modifier.fillMaxSize().background(palette.field).padding(12.dp),
+                            )
+                        }
                     }
                     BoxWithConstraints(
                         modifier = Modifier.weight(0.55f).fillMaxSize().padding(end = 24.dp),
@@ -406,6 +419,17 @@ fun V11PlayerContent(
                 ) {
                     val cap = if (wide) 480.dp else 400.dp
                     artwork(minOf(maxWidth - 64.dp, maxHeight * 0.86f, cap))
+                    if (showInlineLyrics) {
+                        EditorialInlineLyrics(
+                            mediaMetadata = mediaMetadata,
+                            durationMs = duration,
+                            sliderPosition = sliderPosition,
+                            lyricsSyncOffset = lyricsSyncOffset,
+                            textColor = palette.onField,
+                            focusAnchorFraction = 0.45f,
+                            modifier = Modifier.fillMaxSize().background(palette.field).padding(12.dp),
+                        )
+                    }
                 }
                 Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp)) {
                     details(compact, wide)
