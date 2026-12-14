@@ -1390,7 +1390,11 @@ fun BottomSheetPlayer(
                         sleepTimerTimeLeft = sleepTimerTimeLeft,
                         onCollapseClick = { state.collapseSoft() },
                         onQueueClick = openQueue,
-                        onLyricsClick = { isLyricsScreenVisible = true },
+                        onLyricsClick = { isLyricsScreenVisible = !isLyricsScreenVisible },
+
+                        showInlineLyrics = isLyricsScreenVisible,
+
+                        lyricsSyncOffset = lyricsSyncOffset,
                         onSliderValueChange = onSliderValueChange,
                         onSliderValueChangeFinished = onSliderValueChangeFinished,
                         onSleepTimerClick = onPlayerSleepTimerClick,
@@ -2055,7 +2059,7 @@ fun BottomSheetPlayer(
 
         mediaMetadata?.let { metadata ->
             MikoLyricsTransition(
-                visible = isLyricsScreenVisible && playerDesignStyle != PlayerDesignStyle.V9 && playerDesignStyle != PlayerDesignStyle.V10,
+                visible = isLyricsScreenVisible && playerDesignStyle != PlayerDesignStyle.V9 && playerDesignStyle != PlayerDesignStyle.V10 && playerDesignStyle != PlayerDesignStyle.V11,
                 backHandlerEnabled = isLyricsScreenVisible && state.isExpandedOrExpanding,
                 mediaMetadata = metadata,
                 navController = navController,
