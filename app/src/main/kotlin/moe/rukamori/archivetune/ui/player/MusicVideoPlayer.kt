@@ -40,6 +40,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -190,6 +191,7 @@ internal fun MusicVideoArtwork(
     fallback: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
+    val latestIsPlaying by rememberUpdatedState(isPlaying)
     val preferences = remember(context) {
         context.getSharedPreferences("music_video_player", Context.MODE_PRIVATE)
     }
@@ -264,8 +266,8 @@ internal fun MusicVideoArtwork(
                 videoPlayer.playbackState == Player.STATE_READY
             } ?: false
             if (!ready) throw IOException("Video tidak mencapai status siap diputar.")
-            videoPlayer.playWhenReady = isPlaying
-            if (shouldResumeAudio && isPlaying) audioPlayer.play()
+            videoPlayer.playWhenReady = latestIsPlaying
+            if (shouldResumeAudio && latestIsPlaying) audioPlayer.play()
         } catch (_: kotlinx.coroutines.CancellationException) {
             throw
         } catch (_: Throwable) {
