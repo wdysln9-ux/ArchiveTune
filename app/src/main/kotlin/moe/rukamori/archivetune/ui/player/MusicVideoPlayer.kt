@@ -12,7 +12,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -235,25 +238,38 @@ internal fun MusicVideoArtwork(
             modifier = Modifier.fillMaxSize().background(Color.Black)
                 .clickable { controlsVisible = !controlsVisible },
         ) {
-            AndroidView(
-                factory = { viewContext ->
-                    PlayerView(viewContext).apply {
-                        player = videoPlayer
-                        useController = false
-                        setOnClickListener { controlsVisible = !controlsVisible }
-                        resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
-                        layoutParams = ViewGroup.LayoutParams(
-                            ViewGroup.LayoutParams.MATCH_PARENT,
-                            ViewGroup.LayoutParams.MATCH_PARENT,
-                        )
-                    }
-                },
-                update = {
-                    it.player = videoPlayer
-                    it.setOnClickListener { controlsVisible = !controlsVisible }
-                },
-                modifier = Modifier.fillMaxSize(),
-            )
+            BoxWithConstraints(Modifier.fillMaxSize()) {
+                val containerRatio = maxWidth.value / maxHeight.value.coerceAtLeast(1f)
+                val videoWidth = if (containerRatio > videoAspectRatio) {
+                    maxHeight * videoAspectRatio
+                } else {
+                    maxWidth
+                }
+                val videoHeight = if (containerRatio > videoAspectRatio) {
+                    maxHeight
+                } else {
+                    maxWidth / videoAspectRatio
+                }
+                AndroidView(
+                    factory = { viewContext ->
+                        PlayerView(viewContext).apply {
+                            player = videoPlayer
+                            useController = false
+                            setOnClickListener { controlsVisible = !controlsVisible }
+                            resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+                            layoutParams = ViewGroup.LayoutParams(
+                                ViewGroup.LayoutParams.MATCH_PARENT,
+                                ViewGroup.LayoutParams.MATCH_PARENT,
+                            )
+                        }
+                    },
+                    update = {
+                        it.player = videoPlayer
+                        it.setOnClickListener { controlsVisible = !controlsVisible }
+                    },
+                    modifier = Modifier.width(videoWidth).height(videoHeight).align(Alignment.Center),
+                )
+            }
             if (loading) {
                 Text("Memuat video…", color = Color.White, modifier = Modifier.align(Alignment.Center))
             } else if (error) {
