@@ -158,6 +158,7 @@ internal fun MusicVideoArtwork(
     positionMs: Long,
     modifier: Modifier = Modifier,
     clipShape: Shape = RoundedCornerShape(36.dp),
+    onAspectRatioChanged: (Float) -> Unit = {},
     fallback: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
@@ -203,6 +204,7 @@ internal fun MusicVideoArtwork(
             stream = resolved
             resolvedHeights = resolved.heights
             videoAspectRatio = resolved.aspectRatio
+            onAspectRatioChanged(resolved.aspectRatio)
             videoPlayer.setMediaItem(MediaItem.fromUri(resolved.url))
             videoPlayer.prepare()
             videoPlayer.seekTo(positionMs.coerceAtLeast(0L))
