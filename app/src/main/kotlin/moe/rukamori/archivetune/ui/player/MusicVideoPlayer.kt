@@ -130,10 +130,14 @@ private object MusicVideoStreamResolver {
         val info = StreamInfo.getInfo("https://www.youtube.com/watch?v=$videoId")
         // YouTube increasingly serves video-only streams. Audio is already handled
         // by ArchiveTune's main player, so these streams are fully usable here.
-        val streams = info.videoStreams
+        // NewPipe separates progressive (audio + video) and adaptive
+        // video-only formats. The music player already supplies audio, so
+        // resolve from BOTH collections and prefer video-only formats.
+        val streams = (info.videoOnlyStreams + info.videoStreams)
             .filter { it.isUrl && it.content.isNotBlank() && it.height > 0 }
-            .sortedBy { it.height }
-        if (streams.isEmpty()) throw IOException("YouTube tidak menyediakan video dengan audio terpasang.")
+            .distinctBy { it.content }
+            .sortedWith(compareBy<org.schabi.newpipe.extractor.stream.VideoStream> { if (it in info.videoOnlyStreams) 0 else 1 }.thenBy { it.height })
+        if (streams.isEmpty()) throw IOException("YouTube tidak menyediakan stream video untuk video musik ini.")
         val heights = streams.map { it.height }.distinct()
         val selected = streams.filter { it.height <= preferredHeight }.maxByOrNull { it.height }
             ?: streams.minByOrNull { it.height }
