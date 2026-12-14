@@ -232,7 +232,7 @@ jobs:
           find app/build/outputs/apk -maxdepth 8 -type d -print || true
           exit 1
 
-      - name: Sign Release APK with temporary release key
+      - name: Prepare installable Release APK
         shell: bash
         env:
           RELEASE_DIR: ${{ steps.release_dir.outputs.release_dir }}
@@ -242,41 +242,56 @@ jobs:
           BUILD_TOOLS="${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/${BUILD_TOOLS_VERSION}"
           KEYSTORE_FILE="$RUNNER_TEMP/archive-tune-release.keystore"
 
-          keytool -genkeypair -v \
-            -keystore "$KEYSTORE_FILE" \
-            -storepass android \
-            -keypass android \
-            -alias androiddebugkey \
-            -keyalg RSA \
-            -keysize 2048 \
-            -validity 10000 \
-            -dname "CN=Android Debug,O=Android,C=US"
-
-          mapfile -t UNSIGNED_APKS < <(find "$RELEASE_DIR" -maxdepth 1 -type f -name "*-unsigned.apk" | sort)
-          if [ "${#UNSIGNED_APKS[@]}" -eq 0 ]; then
-            echo "::error::No unsigned APK found in $RELEASE_DIR"
+          mapfile -t INPUT_APKS < <(find "$RELEASE_DIR" -maxdepth 1 -type f -name "*.apk" ! -name "*-signed.apk" ! -name "*-aligned.apk" | sort)
+          if [ "${#INPUT_APKS[@]}" -eq 0 ]; then
+            echo "::error::No APK artifact found in $RELEASE_DIR"
+            find "$RELEASE_DIR" -maxdepth 2 -type f -print || true
             exit 1
           fi
 
-          for apk in "${UNSIGNED_APKS[@]}"; do
-            aligned="${apk%.apk}-aligned.apk"
-            if "$BUILD_TOOLS/zipalign" -c 4 "$apk" > /dev/null 2>&1; then
-              cp "$apk" "$aligned"
+          # Reuse an APK that Gradle has already signed. Otherwise sign the Release APK
+          # with an ephemeral key so no private signing secret is required.
+          NEEDS_SIGNING=()
+          for apk in "${INPUT_APKS[@]}"; do
+            output="${apk%.apk}-signed.apk"
+            if "$BUILD_TOOLS/apksigner" verify "$apk" >/dev/null 2>&1; then
+              cp "$apk" "$output"
             else
-              "$BUILD_TOOLS/zipalign" -f -P 16 4 "$apk" "$aligned"
+              NEEDS_SIGNING+=("$apk")
             fi
-            signed="${apk%-unsigned.apk}-signed.apk"
-            "$BUILD_TOOLS/apksigner" sign \
-              --ks "$KEYSTORE_FILE" \
-              --ks-key-alias androiddebugkey \
-              --ks-pass pass:android \
-              --key-pass pass:android \
-              --out "$signed" \
-              "$aligned"
-            rm -f "$aligned" "${signed}.idsig"
-            "$BUILD_TOOLS/apksigner" verify "$signed"
           done
-          rm -f "$KEYSTORE_FILE"
+
+          if [ "${#NEEDS_SIGNING[@]}" -gt 0 ]; then
+            keytool -genkeypair -v \
+              -keystore "$KEYSTORE_FILE" \
+              -storepass android \
+              -keypass android \
+              -alias archivetune-release \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=ArchiveTune Release,O=ArchiveTune,C=ID"
+
+            for apk in "${NEEDS_SIGNING[@]}"; do
+              aligned="${apk%.apk}-aligned.apk"
+              if "$BUILD_TOOLS/zipalign" -c 4 "$apk" > /dev/null 2>&1; then
+                cp "$apk" "$aligned"
+              else
+                "$BUILD_TOOLS/zipalign" -f -P 16 4 "$apk" "$aligned"
+              fi
+              signed="${apk%.apk}-signed.apk"
+              "$BUILD_TOOLS/apksigner" sign \
+                --ks "$KEYSTORE_FILE" \
+                --ks-key-alias archivetune-release \
+                --ks-pass pass:android \
+                --key-pass pass:android \
+                --out "$signed" \
+                "$aligned"
+              rm -f "$aligned"
+              "$BUILD_TOOLS/apksigner" verify "$signed"
+            done
+            rm -f "$KEYSTORE_FILE"
+          fi
 
       - name: Move signed APK
         shell: bash
