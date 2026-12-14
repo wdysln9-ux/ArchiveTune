@@ -1569,7 +1569,7 @@ fun BottomSheetPlayer(
                     }
                 } else if (playerDesignStyle == PlayerDesignStyle.V9) {
                     enrichedMetadata?.let { metadata ->
-                        Box(Modifier.fillMaxSize()) {
+                        Box(Modifier.fillMaxSize().background(dynamicV10FieldColor)) {
                         V9PlayerContent(
                             mediaMetadata = metadata,
                             playbackState = playbackState,
@@ -1591,7 +1591,7 @@ fun BottomSheetPlayer(
                             canvasFallbackUrl = artworkCanvas?.videoUrl,
                             onCollapseClick = { state.collapseSoft() },
                             onQueueClick = openQueue,
-                            onLyricsClick = { isLyricsScreenVisible = true },
+                            onLyricsClick = { isLyricsScreenVisible = !isLyricsScreenVisible },
                             onSliderValueChange = onSliderValueChange,
                             onSliderValueChangeFinished = onSliderValueChangeFinished,
                             landscape = true,
@@ -1606,17 +1606,19 @@ fun BottomSheetPlayer(
                                         ),
                                     ).nestedScroll(state.preUpPostDownNestedScrollConnection),
                         )
-                        MikoLyricsTransition(
-                            visible = isLyricsScreenVisible,
-                            backHandlerEnabled = isLyricsScreenVisible && state.isExpandedOrExpanding,
-                            mediaMetadata = metadata,
-                            navController = navController,
-                            lyricsSyncOffset = lyricsSyncOffset,
-                            onLyricsSyncOffsetChange = { lyricsSyncOffsetViewModel.setOffset(metadata.id, it) },
-                            onDismiss = { isLyricsScreenVisible = false },
-                            onQueueClick = openQueue,
-                            inlinePlayerStyle = true,
-                        )
+                        if (isLyricsScreenVisible) {
+                            EditorialInlineLyrics(
+                                mediaMetadata = metadata,
+                                durationMs = duration,
+                                sliderPosition = sliderPosition,
+                                lyricsSyncOffset = lyricsSyncOffset,
+                                textColor = dynamicV10AccentColor,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(dynamicV10FieldColor)
+                                    .padding(20.dp),
+                            )
+                        }
                         }
                     }
                 } else if (playerDesignStyle == PlayerDesignStyle.V10) {
@@ -1879,7 +1881,7 @@ fun BottomSheetPlayer(
                     }
                 } else if (playerDesignStyle == PlayerDesignStyle.V9) {
                     enrichedMetadata?.let { metadata ->
-                        Box(Modifier.fillMaxSize()) {
+                        Box(Modifier.fillMaxSize().background(dynamicV10FieldColor)) {
                         V9PlayerContent(
                             mediaMetadata = metadata,
                             playbackState = playbackState,
@@ -1901,7 +1903,7 @@ fun BottomSheetPlayer(
                             canvasFallbackUrl = artworkCanvas?.videoUrl,
                             onCollapseClick = { state.collapseSoft() },
                             onQueueClick = openQueue,
-                            onLyricsClick = { isLyricsScreenVisible = true },
+                            onLyricsClick = { isLyricsScreenVisible = !isLyricsScreenVisible },
                             onSliderValueChange = onSliderValueChange,
                             onSliderValueChangeFinished = onSliderValueChangeFinished,
                             gradientColors = gradientColors,
@@ -1915,17 +1917,19 @@ fun BottomSheetPlayer(
                                         ),
                                     ).nestedScroll(state.preUpPostDownNestedScrollConnection),
                         )
-                        MikoLyricsTransition(
-                            visible = isLyricsScreenVisible,
-                            backHandlerEnabled = isLyricsScreenVisible && state.isExpandedOrExpanding,
-                            mediaMetadata = metadata,
-                            navController = navController,
-                            lyricsSyncOffset = lyricsSyncOffset,
-                            onLyricsSyncOffsetChange = { lyricsSyncOffsetViewModel.setOffset(metadata.id, it) },
-                            onDismiss = { isLyricsScreenVisible = false },
-                            onQueueClick = openQueue,
-                            inlinePlayerStyle = true,
-                        )
+                        if (isLyricsScreenVisible) {
+                            EditorialInlineLyrics(
+                                mediaMetadata = metadata,
+                                durationMs = duration,
+                                sliderPosition = sliderPosition,
+                                lyricsSyncOffset = lyricsSyncOffset,
+                                textColor = dynamicV10AccentColor,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(dynamicV10FieldColor)
+                                    .padding(20.dp),
+                            )
+                        }
                         }
                     }
                 } else if (playerDesignStyle == PlayerDesignStyle.V10) {
