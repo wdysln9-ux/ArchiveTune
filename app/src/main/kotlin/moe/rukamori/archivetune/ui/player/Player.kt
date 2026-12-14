@@ -1986,6 +1986,7 @@ fun BottomSheetPlayer(
                             onCollapseClick = { state.collapseSoft() },
                             onQueueClick = openQueue,
                             onLyricsClick = { isLyricsScreenVisible = !isLyricsScreenVisible },
+                            onLyricsLongClick = showLyricsMenu,
                             showInlineLyrics = isLyricsScreenVisible,
                             lyricsSyncOffset = lyricsSyncOffset,
                             onSliderValueChange = onSliderValueChange,
