@@ -317,8 +317,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Publish Signed Release APK to Private R2
-        if: ${{ secrets.R2_ACCESS_KEY_ID != '' && secrets.R2_SECRET_ACCESS_KEY != '' && vars.R2_ACCOUNT_ID != '' && vars.R2_BUCKET != '' }}
+      - name: Publish Signed Release APK to Private R2 (optional)
         shell: bash
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
@@ -328,23 +327,34 @@ jobs:
           R2_BUCKET: ${{ vars.R2_BUCKET }}
           APK_PATH: ${{ steps.release_dir.outputs.release_dir }}/out/${{ steps.variant.outputs.apk_name }}
           APK_NAME: ${{ steps.variant.outputs.apk_name }}
-        run: bash .github/scripts/publish-early-access.sh
+        run: |
+          if [[ -z "$AWS_ACCESS_KEY_ID" || -z "$AWS_SECRET_ACCESS_KEY" || -z "$R2_ACCOUNT_ID" || -z "$R2_BUCKET" ]]; then
+            echo "R2 credentials are not configured; skipping optional upload."
+            exit 0
+          fi
+          bash .github/scripts/publish-early-access.sh
 
   finalizeEarlyAccess:
     name: Finalize Build and Enforce R2 Retention
-    if: ${{ secrets.R2_ACCESS_KEY_ID != '' && secrets.R2_SECRET_ACCESS_KEY != '' && vars.R2_ACCOUNT_ID != '' && vars.R2_BUCKET != '' }}
+    if: ${{ vars.R2_ACCOUNT_ID != '' && vars.R2_BUCKET != '' }}
     runs-on: ubuntu-latest
     needs: build
     steps:
       - uses: actions/checkout@v7
-      - name: Retain Five Successful Commits per Branch
+      - name: Retain Five Successful Commits per Branch (optional)
+        shell: bash
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           AWS_DEFAULT_REGION: auto
           R2_ACCOUNT_ID: ${{ vars.R2_ACCOUNT_ID }}
           R2_BUCKET: ${{ vars.R2_BUCKET }}
-        run: python3 .github/scripts/finalize-early-access.py
+        run: |
+          if [[ -z "$AWS_ACCESS_KEY_ID" || -z "$AWS_SECRET_ACCESS_KEY" ]]; then
+            echo "R2 credentials are not configured; skipping retention."
+            exit 0
+          fi
+          python3 .github/scripts/finalize-early-access.py
 
   notifyDiscord:
     name: Announce complete Early Access build
