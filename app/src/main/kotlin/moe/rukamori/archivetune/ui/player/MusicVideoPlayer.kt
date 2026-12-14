@@ -267,7 +267,7 @@ internal fun MusicVideoArtwork(
                     }
                 } else if (playbackState == Player.STATE_READY && resumeAudioAfterVideoBuffer) {
                     resumeAudioAfterVideoBuffer = false
-                    if (isPlaying) audioPlayer.play()
+                    audioPlayer.play()
                 }
             }
         }
@@ -292,7 +292,7 @@ internal fun MusicVideoArtwork(
     }
 
     LaunchedEffect(positionMs, stream) {
-        if (stream != null && kotlin.math.abs(videoPlayer.currentPosition - positionMs) > 2500L) {
+        if (stream != null && kotlin.math.abs(videoPlayer.currentPosition - positionMs) > 700L) {
             videoPlayer.seekTo(positionMs.coerceAtLeast(0L))
         }
     }
