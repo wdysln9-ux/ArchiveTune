@@ -160,6 +160,7 @@ fun LyricsEnhanced(
     lyricsLineBlurOverride: Boolean? = null,
     backdropHazeState: HazeState = rememberHazeState(),
     lyricsRenderViewModel: LyricsRenderViewModel = hiltViewModel(),
+    focusAnchorFraction: Float = LYRICS_FOCUS_ANCHOR_FRACTION,
 ) {
     val playerConnection = LocalPlayerConnection.current ?: return
     val player = playerConnection.player
@@ -564,7 +565,7 @@ fun LyricsEnhanced(
                 ) {
                     val lyricsViewportAnchor =
                         remember(maxHeight, singerLaneHeight) {
-                            LyricsAnchor.Fixed(lyricsFocusAnchor(maxHeight) + singerLaneHeight)
+                            LyricsAnchor.Fixed(lyricsFocusAnchor(maxHeight, focusAnchorFraction) + singerLaneHeight)
                         }
                     val singerBubbleBottomPx =
                         with(density) { (lyricsViewportAnchor.offset - EnhancedSingerBubbleGap).roundToPx() }
@@ -889,8 +890,8 @@ private fun LyricsSourceLabelText(
     )
 }
 
-private fun lyricsFocusAnchor(viewportHeight: Dp): Dp =
-    viewportHeight * LYRICS_FOCUS_ANCHOR_FRACTION
+private fun lyricsFocusAnchor(viewportHeight: Dp, fraction: Float): Dp =
+    viewportHeight * fraction.coerceIn(0.25f, 0.6f)
 
 @Composable
 private fun PlainLyricLineItem(
