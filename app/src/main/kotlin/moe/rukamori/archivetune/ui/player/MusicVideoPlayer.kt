@@ -226,7 +226,7 @@ internal fun MusicVideoArtwork(
         }
     }
 
-    DisposableEffect(videoPlayer, audioPlayer) {
+    DisposableEffect(videoPlayer, audioPlayer, isPlaying) {
         val listener = object : Player.Listener {
             override fun onPlaybackStateChanged(playbackState: Int) {
                 if (playbackState == Player.STATE_BUFFERING) {
@@ -288,14 +288,14 @@ internal fun MusicVideoArtwork(
     @Composable
     fun VideoSurface(isFullscreen: Boolean) {
         Box(
-            modifier = Modifier.fillMaxSize().background(Color.Black)
-                .clickable { controlsVisible = !controlsVisible },
+            modifier = Modifier.fillMaxSize().background(Color.Black),
         ) {
             AndroidView(
                     factory = { viewContext ->
                         PlayerView(viewContext).apply {
                             player = videoPlayer
                             useController = false
+                            setOnClickListener { controlsVisible = !controlsVisible }
                             resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM
                             layoutParams = ViewGroup.LayoutParams(
                                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -305,6 +305,7 @@ internal fun MusicVideoArtwork(
                     },
                     update = {
                         it.player = videoPlayer
+                        it.setOnClickListener { controlsVisible = !controlsVisible }
                     },
                     modifier = Modifier.fillMaxSize(),
                 )
