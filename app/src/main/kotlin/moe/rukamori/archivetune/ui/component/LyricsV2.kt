@@ -1403,7 +1403,7 @@ private fun AnimatedWordV2(
         )
 
         // Layer 2: Filled overlay with liquid sweep mask + glow
-        if (isWordComplete || isWordActive || isLinePast) {
+        if (!isLinePast && (isWordComplete || isWordActive)) {
             Text(
                 text = word.text,
                 style =
