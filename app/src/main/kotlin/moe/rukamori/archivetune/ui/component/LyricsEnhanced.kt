@@ -134,11 +134,10 @@ import kotlin.math.roundToInt
 
 private const val LRC_LEAD_MS = 300L
 private const val MIN_KARAOKE_SYLLABLE_DURATION_MS = 1
-private const val LYRICS_FOCUS_ANCHOR_MAX_FRACTION = 0.25f
+private const val LYRICS_FOCUS_ANCHOR_FRACTION = 0.35f
 
 private const val LYRICS_SOURCE_LABEL_ALPHA = 0.6f
 
-private val LyricsFocusAnchor = 64.dp
 private val LyricsSourceLabelGap = 12.dp
 private val EnhancedLyricsItemSpacing = 16.dp
 private val EnhancedSingerLaneHeight = 22.dp
@@ -891,7 +890,7 @@ private fun LyricsSourceLabelText(
 }
 
 private fun lyricsFocusAnchor(viewportHeight: Dp): Dp =
-    minOf(LyricsFocusAnchor, viewportHeight * LYRICS_FOCUS_ANCHOR_MAX_FRACTION)
+    viewportHeight * LYRICS_FOCUS_ANCHOR_FRACTION
 
 @Composable
 private fun PlainLyricLineItem(
