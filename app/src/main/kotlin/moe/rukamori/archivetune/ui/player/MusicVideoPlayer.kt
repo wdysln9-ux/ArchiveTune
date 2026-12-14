@@ -7,6 +7,9 @@
 package moe.rukamori.archivetune.ui.player
 
 import android.content.Context
+import android.content.ContextWrapper
+import android.app.Activity
+import android.content.pm.ActivityInfo
 import android.view.ViewGroup
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -43,6 +46,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -57,6 +61,7 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.MediaType.Companion.toMediaType
@@ -161,7 +166,7 @@ internal fun MusicVideoArtwork(
     audioPlayer: Player,
     positionMs: Long,
     modifier: Modifier = Modifier,
-    clipShape: Shape = RoundedCornerShape(36.dp),
+    clipShape: Shape = RectangleShape,
     onAspectRatioChanged: (Float) -> Unit = {},
     fallback: @Composable () -> Unit,
 ) {
@@ -177,11 +182,12 @@ internal fun MusicVideoArtwork(
     }
     var error by remember(videoId, selectedHeight) { mutableStateOf(false) }
     var loading by remember(videoId, selectedHeight) { mutableStateOf(true) }
-    var controlsVisible by remember(videoId) { mutableStateOf(true) }
+    var controlsVisible by remember(videoId) { mutableStateOf(false) }
     var qualityMenuExpanded by remember { mutableStateOf(false) }
     var fullscreen by remember(videoId) { mutableStateOf(false) }
     var resolvedHeights by remember(videoId) { mutableStateOf(listOf(360, 480, 720, 1080)) }
     var videoAspectRatio by remember(videoId) { mutableStateOf(16f / 9f) }
+    var resumeAudioAfterVideoBuffer by remember(videoId) { mutableStateOf(false) }
 
     val videoPlayer = remember(context) {
         val httpFactory = DefaultHttpDataSource.Factory()
@@ -220,8 +226,38 @@ internal fun MusicVideoArtwork(
         }
     }
 
+    DisposableEffect(videoPlayer, audioPlayer) {
+        val listener = object : Player.Listener {
+            override fun onPlaybackStateChanged(playbackState: Int) {
+                if (playbackState == Player.STATE_BUFFERING) {
+                    if (audioPlayer.isPlaying || audioPlayer.playWhenReady) {
+                        resumeAudioAfterVideoBuffer = true
+                        audioPlayer.pause()
+                    }
+                } else if (playbackState == Player.STATE_READY && resumeAudioAfterVideoBuffer) {
+                    resumeAudioAfterVideoBuffer = false
+                    if (isPlaying) audioPlayer.play()
+                }
+            }
+        }
+        videoPlayer.addListener(listener)
+        onDispose { videoPlayer.removeListener(listener) }
+    }
+
     LaunchedEffect(isPlaying) {
         videoPlayer.playWhenReady = isPlaying && stream != null
+    }
+
+    LaunchedEffect(stream, isPlaying) {
+        while (stream != null && isPlaying) {
+            delay(750)
+            if (videoPlayer.playbackState == Player.STATE_READY && audioPlayer.isPlaying) {
+                val drift = audioPlayer.currentPosition - videoPlayer.currentPosition
+                if (kotlin.math.abs(drift) > 700L) {
+                    videoPlayer.seekTo(audioPlayer.currentPosition.coerceAtLeast(0L))
+                }
+            }
+        }
     }
 
     LaunchedEffect(positionMs, stream) {
@@ -234,8 +270,19 @@ internal fun MusicVideoArtwork(
         onDispose { videoPlayer.release() }
     }
 
-    fun togglePlayback() {
-        if (audioPlayer.isPlaying) audioPlayer.pause() else audioPlayer.play()
+    LaunchedEffect(fullscreen) {
+        val activity = context.findActivity()
+        if (fullscreen) {
+            activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        } else {
+            activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        }
+    }
+
+    DisposableEffect(context) {
+        onDispose {
+            context.findActivity()?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        }
     }
 
     @Composable
@@ -244,25 +291,12 @@ internal fun MusicVideoArtwork(
             modifier = Modifier.fillMaxSize().background(Color.Black)
                 .clickable { controlsVisible = !controlsVisible },
         ) {
-            BoxWithConstraints(Modifier.fillMaxSize()) {
-                val containerRatio = maxWidth.value / maxHeight.value.coerceAtLeast(1f)
-                val videoWidth = if (containerRatio > videoAspectRatio) {
-                    maxHeight * videoAspectRatio
-                } else {
-                    maxWidth
-                }
-                val videoHeight = if (containerRatio > videoAspectRatio) {
-                    maxHeight
-                } else {
-                    maxWidth / videoAspectRatio
-                }
-                AndroidView(
+            AndroidView(
                     factory = { viewContext ->
                         PlayerView(viewContext).apply {
                             player = videoPlayer
                             useController = false
-                            setOnClickListener { controlsVisible = !controlsVisible }
-                            resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+                            resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM
                             layoutParams = ViewGroup.LayoutParams(
                                 ViewGroup.LayoutParams.MATCH_PARENT,
                                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -271,11 +305,9 @@ internal fun MusicVideoArtwork(
                     },
                     update = {
                         it.player = videoPlayer
-                        it.setOnClickListener { controlsVisible = !controlsVisible }
                     },
-                    modifier = Modifier.width(videoWidth).height(videoHeight).align(Alignment.Center),
+                    modifier = Modifier.fillMaxSize(),
                 )
-            }
             if (loading) {
                 Text("Memuat video…", color = Color.White, modifier = Modifier.align(Alignment.Center))
             } else if (error) {
@@ -314,13 +346,6 @@ internal fun MusicVideoArtwork(
                             }
                         }
                     }
-                    IconButton(onClick = ::togglePlayback) {
-                        Icon(
-                            if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                            contentDescription = if (isPlaying) "Jeda" else "Putar",
-                            tint = Color.White,
-                        )
-                    }
                     IconButton(onClick = { fullscreen = !fullscreen }) {
                         Icon(
                             if (isFullscreen) Icons.Default.FullscreenExit else Icons.Default.Fullscreen,
@@ -333,7 +358,7 @@ internal fun MusicVideoArtwork(
         }
     }
 
-    Box(modifier = modifier.clip(clipShape).background(Color.Black)) {
+    Box(modifier = modifier.background(Color.Black)) {
         if (error && !loading) {
             fallback()
         } else if (!fullscreen) {
@@ -351,4 +376,11 @@ internal fun MusicVideoArtwork(
             }
         }
     }
+}
+
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }
