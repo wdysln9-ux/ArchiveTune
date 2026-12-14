@@ -5186,8 +5186,21 @@ fun V10PlayerContent(
                 IconButton(onClick = onMenuClick) {
                     Icon(painter = painterResource(R.drawable.more_vert), contentDescription = stringResource(R.string.more), tint = accent)
                 }
-                IconButton(onClick = onLyricsClick) {
-                    Icon(painter = painterResource(R.drawable.lyrics), contentDescription = stringResource(R.string.lyrics), tint = accent)
+                Box(
+                    modifier =
+                        Modifier
+                            .size(48.dp)
+                            .combinedClickable(
+                                onClick = onLyricsClick,
+                                onLongClick = onLyricsLongClick,
+                            ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.lyrics),
+                        contentDescription = stringResource(R.string.lyrics),
+                        tint = accent,
+                    )
                 }
             }
         }
