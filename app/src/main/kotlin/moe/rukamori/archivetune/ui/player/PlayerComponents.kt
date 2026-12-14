@@ -32,6 +32,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -3725,6 +3726,7 @@ private fun V10Header(
     iconColor: Color,
     onCollapseClick: () -> Unit,
     onLyricsClick: () -> Unit,
+    onLyricsLongClick: () -> Unit,
     onQueueClick: () -> Unit,
 ) {
     Row(
@@ -3773,6 +3775,7 @@ private fun V10Header(
                 iconColor = iconColor,
                 shape = RoundedCornerShape(22.dp),
                 onClick = onLyricsClick,
+                onLongClick = onLyricsLongClick,
             )
         }
     }
@@ -3786,15 +3789,38 @@ private fun V9HeaderButton(
     iconColor: Color,
     shape: androidx.compose.ui.graphics.Shape,
     onClick: () -> Unit,
+    onLongClick: (() -> Unit)? = null,
 ) {
-    Surface(
-        onClick = onClick,
-        shape = shape,
-        color = containerColor,
-        modifier = Modifier.size(56.dp),
-    ) {
+    if (onLongClick == null) {
+        Surface(
+            onClick = onClick,
+            shape = shape,
+            color = containerColor,
+            modifier = Modifier.size(56.dp),
+        ) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    painter = painterResource(iconRes),
+                    contentDescription = contentDescription,
+                    tint = iconColor,
+                    modifier = Modifier.size(26.dp),
+                )
+            }
+        }
+    } else {
         Box(
-            modifier = Modifier.fillMaxSize(),
+            modifier =
+                Modifier
+                    .size(56.dp)
+                    .clip(shape)
+                    .background(containerColor)
+                    .combinedClickable(
+                        onClick = onClick,
+                        onLongClick = onLongClick,
+                    ),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
@@ -4623,6 +4649,7 @@ fun V10PlayerContent(
     onCollapseClick: () -> Unit,
     onQueueClick: () -> Unit,
     onLyricsClick: () -> Unit,
+    onLyricsLongClick: () -> Unit,
     showInlineLyrics: Boolean,
     lyricsSyncOffset: Int,
     onSliderValueChange: (Long) -> Unit,
@@ -4725,6 +4752,7 @@ fun V10PlayerContent(
                         iconColor = accent,
                         onCollapseClick = onCollapseClick,
                         onLyricsClick = onLyricsClick,
+                        onLyricsLongClick = onLyricsLongClick,
                         onQueueClick = onQueueClick,
                     )
                     PlayerTitleText(
