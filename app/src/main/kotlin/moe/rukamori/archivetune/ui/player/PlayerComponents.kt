@@ -4883,22 +4883,6 @@ fun V10PlayerContent(
                     }
                 }
 
-                EditorialCircleButton(
-                    onClick = onQueueClick,
-                    accent = accent,
-                    field = field,
-                    size = 44.dp
-                ) {
-                    Icon(painter = painterResource(R.drawable.queue_music), contentDescription = stringResource(R.string.queue), modifier = Modifier.size(22.dp))
-                }
-                EditorialCircleButton(
-                    onClick = onMenuClick,
-                    accent = accent,
-                    field = field,
-                    size = 44.dp
-                ) {
-                    Icon(painter = painterResource(R.drawable.more_vert), contentDescription = "More", modifier = Modifier.size(22.dp))
-                }
             }
         }
 
@@ -5184,6 +5168,12 @@ fun V10PlayerContent(
                         contentDescription = stringResource(if (repeatMode == Player.REPEAT_MODE_ONE) R.string.repeat_mode_one else R.string.repeat_mode_all),
                         tint = accent.copy(alpha = if (repeatMode == Player.REPEAT_MODE_OFF) 0.45f else 1f),
                     )
+                }
+                IconButton(onClick = onQueueClick) {
+                    Icon(painter = painterResource(R.drawable.queue_music), contentDescription = stringResource(R.string.queue), tint = accent)
+                }
+                IconButton(onClick = onMenuClick) {
+                    Icon(painter = painterResource(R.drawable.more_vert), contentDescription = stringResource(R.string.more), tint = accent)
                 }
                 IconButton(onClick = onLyricsClick) {
                     Icon(painter = painterResource(R.drawable.lyrics), contentDescription = stringResource(R.string.lyrics), tint = accent)
