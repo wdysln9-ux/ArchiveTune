@@ -30,7 +30,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -263,7 +262,7 @@ fun PlayerTitleSection(
             fontWeight = FontWeight.Bold,
             modifier =
                 Modifier
-                    .basicMarquee()
+                    
                     .combinedClickable(
                         enabled = true,
                         indication = tvFocusIndicationOrNull(),
@@ -284,7 +283,7 @@ fun PlayerTitleSection(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .basicMarquee()
+                
                 .padding(end = 12.dp),
     )
 }
@@ -2124,7 +2123,7 @@ fun V8PlayerControlsContent(
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .basicMarquee(),
+                            ,
                 )
 
                 Spacer(Modifier.height(contentGap))
@@ -2654,7 +2653,7 @@ private fun V8Header(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .basicMarquee(),
+                    ,
         )
     }
 }
@@ -2725,7 +2724,7 @@ private fun V8MetadataActions(
                 fontWeight = FontWeight.Bold,
                 modifier =
                     Modifier
-                        .basicMarquee()
+                        
                         .clickable(
                             indication = tvFocusIndicationOrNull(),
                             interactionSource = remember { MutableInteractionSource() },
@@ -2737,7 +2736,7 @@ private fun V8MetadataActions(
                 onArtistClick = onArtistClick,
                 style = MaterialTheme.typography.titleMedium,
                 color = foreground,
-                modifier = Modifier.basicMarquee(),
+                modifier = Modifier,
             )
         }
 
@@ -3391,7 +3390,7 @@ private fun V9PortraitContent(
                         textAlign = TextAlign.Start,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .basicMarquee()
+                            
                             .clickable(
                                 indication = tvFocusIndicationOrNull(),
                                 interactionSource = remember { MutableInteractionSource() },
@@ -3406,7 +3405,7 @@ private fun V9PortraitContent(
                         textAlign = TextAlign.Start,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .basicMarquee(),
+                            ,
                     )
                 }
 
@@ -3692,7 +3691,7 @@ private fun V9Header(
             modifier =
                 Modifier
                     .weight(1f)
-                    .basicMarquee(),
+                    ,
         )
 
         Row(
@@ -3752,7 +3751,7 @@ private fun V10Header(
             modifier =
                 Modifier
                     .weight(1f)
-                    .basicMarquee(),
+                    ,
         )
 
         Row(
@@ -3904,7 +3903,7 @@ private fun V9Metadata(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .basicMarquee()
+                    
                     .clickable(
                         indication = tvFocusIndicationOrNull(),
                         interactionSource = remember { MutableInteractionSource() },
@@ -3920,7 +3919,7 @@ private fun V9Metadata(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .basicMarquee(),
+                    ,
         )
     }
 }
@@ -4745,7 +4744,7 @@ fun V10PlayerContent(
                         onArtistClick = onArtistClick,
                         style = MaterialTheme.typography.labelLarge,
                         color = accent.copy(alpha = 0.8f),
-                        modifier = Modifier.fillMaxWidth().basicMarquee(),
+                        modifier = Modifier.fillMaxWidth(),
                     )
                     Row(
                         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
@@ -4966,10 +4965,7 @@ fun V10PlayerContent(
                     onArtistClick = onArtistClick,
                     style = MaterialTheme.typography.labelLarge.copy(letterSpacing = 2.sp),
                     color = accent.copy(alpha = 0.8f),
-                    modifier = Modifier.basicMarquee(
-                        iterations = Int.MAX_VALUE,
-                        initialDelayMillis = 2000
-                    ),
+                    modifier = Modifier,
                 )
             }
         }
