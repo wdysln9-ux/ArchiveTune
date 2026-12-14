@@ -3359,7 +3359,10 @@ private fun V9PortraitContent(
                     canvasFallbackUrl = canvasFallbackUrl,
                     isPlaying = isPlaying,
                     placeholderColor = textBackgroundColor.copy(alpha = 0.08f),
-                    modifier = Modifier.aspectRatio(1f)
+                    modifier = Modifier.aspectRatio(
+                    if (isMusicVideo) 16f / 9f else 1f,
+                    matchHeightConstraintsFirst = true,
+                )
                 )
             }
 
@@ -3544,7 +3547,7 @@ private fun V9LandscapeContent(
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val artworkSize =
             (maxHeight - 16.dp)
-                .coerceAtMost(maxWidth * 0.4f)
+                .coerceAtMost(maxWidth * if (isMusicVideo) 0.24f else 0.4f)
                 .coerceAtLeast(0.dp)
 
         Row(
@@ -3705,14 +3708,6 @@ private fun V9Header(
                 shape = RoundedCornerShape(22.dp),
                 onClick = onMenuClick,
             )
-            V9HeaderButton(
-                iconRes = R.drawable.lyrics,
-                contentDescription = stringResource(R.string.lyrics),
-                containerColor = containerColor,
-                iconColor = iconColor,
-                shape = RoundedCornerShape(22.dp),
-                onClick = onLyricsClick,
-            )
         }
     }
 }
@@ -3822,7 +3817,9 @@ private fun V9Artwork(
     size: Dp? = null,
 ) {
     val artworkRequest = rememberOfflineArtworkImageRequest(artworkUrl)
-    val baseModifier = if (size != null) Modifier.size(size) else Modifier
+    val baseModifier = if (size != null) {
+        if (isMusicVideo) Modifier.width(size * (16f / 9f)).height(size) else Modifier.size(size)
+    } else Modifier
     if (isMusicVideo) {
         MusicVideoArtwork(
             videoId = videoId,
@@ -5246,12 +5243,12 @@ private fun EditorialDieCutArt(
 
         Box(
             modifier = Modifier
-                .size(artSize)
+                .then(if (isMusicVideo) Modifier.width(artSize).aspectRatio(16f / 9f) else Modifier.size(artSize))
                 .graphicsLayer {
                     scaleX = artScale
                     scaleY = artScale
                 }
-                .clip(dieCutShape)
+                .clip(if (isMusicVideo) RoundedCornerShape(28.dp) else dieCutShape)
                 .background(accent),
             contentAlignment = Alignment.Center
         ) {
@@ -5262,7 +5259,7 @@ private fun EditorialDieCutArt(
                     audioPlayer = audioPlayer,
                     positionMs = positionMs,
                     modifier = Modifier.fillMaxSize(),
-                    clipShape = dieCutShape,
+                    clipShape = if (isMusicVideo) RoundedCornerShape(28.dp) else dieCutShape,
                     fallback = {
                         if (artworkUrl != null) {
                             AsyncImage(
