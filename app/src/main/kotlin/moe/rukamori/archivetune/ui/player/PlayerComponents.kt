@@ -4861,6 +4861,14 @@ fun V10PlayerContent(
                 }
 
                 EditorialCircleButton(
+                    onClick = onQueueClick,
+                    accent = accent,
+                    field = field,
+                    size = 44.dp
+                ) {
+                    Icon(painter = painterResource(R.drawable.queue_music), contentDescription = stringResource(R.string.queue), modifier = Modifier.size(22.dp))
+                }
+                EditorialCircleButton(
                     onClick = onMenuClick,
                     accent = accent,
                     field = field,
