@@ -232,7 +232,7 @@ jobs:
           find app/build/outputs/apk -maxdepth 8 -type d -print || true
           exit 1
 
-      - name: Sign APK with temporary Android debug key
+      - name: Sign Release APK with temporary release key
         shell: bash
         env:
           RELEASE_DIR: ${{ steps.release_dir.outputs.release_dir }}
@@ -240,7 +240,7 @@ jobs:
         run: |
           set -euo pipefail
           BUILD_TOOLS="${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/${BUILD_TOOLS_VERSION}"
-          KEYSTORE_FILE="$RUNNER_TEMP/archive-tune-debug.keystore"
+          KEYSTORE_FILE="$RUNNER_TEMP/archive-tune-release.keystore"
 
           keytool -genkeypair -v \
             -keystore "$KEYSTORE_FILE" \
