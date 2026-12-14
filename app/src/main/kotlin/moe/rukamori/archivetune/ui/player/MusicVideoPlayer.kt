@@ -156,6 +156,24 @@ private object MusicVideoStreamResolver {
     }
 }
 
+private object MusicVideoPlayerSession {
+    @Volatile private var sharedPlayer: ExoPlayer? = null
+    var loadedVideoId: String? = null
+    var loadedHeight: Int? = null
+    var loadedStream: MusicVideoStreamResolver.Stream? = null
+
+    fun obtain(create: () -> ExoPlayer): ExoPlayer =
+        sharedPlayer ?: synchronized(this) {
+            sharedPlayer ?: create().also { sharedPlayer = it }
+        }
+
+    fun markLoaded(videoId: String, height: Int, stream: MusicVideoStreamResolver.Stream) {
+        loadedVideoId = videoId
+        loadedHeight = height
+        loadedStream = stream
+    }
+}
+
 internal suspend fun fetchMusicVideoViewCount(videoId: String): Long? =
     runCatching { MusicVideoStreamResolver.getViewCount(videoId) }.getOrNull()
 
@@ -189,35 +207,48 @@ internal fun MusicVideoArtwork(
     var videoAspectRatio by remember(videoId) { mutableStateOf(16f / 9f) }
     var resumeAudioAfterVideoBuffer by remember(videoId) { mutableStateOf(false) }
 
-    val videoPlayer = remember(context) {
-        val httpFactory = DefaultHttpDataSource.Factory()
-            .setUserAgent("Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36")
-            .setDefaultRequestProperties(mapOf("Referer" to "https://www.youtube.com/"))
-        val dataSourceFactory = DefaultDataSource.Factory(context, httpFactory)
-        ExoPlayer.Builder(context)
-            .setMediaSourceFactory(DefaultMediaSourceFactory(dataSourceFactory))
-            .build()
-            .apply {
-                volume = 0f
-                repeatMode = Player.REPEAT_MODE_ONE
-            }
+    val videoPlayer = remember {
+        MusicVideoPlayerSession.obtain {
+            val appContext = context.applicationContext
+            val httpFactory = DefaultHttpDataSource.Factory()
+                .setUserAgent("Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36")
+                .setDefaultRequestProperties(mapOf("Referer" to "https://www.youtube.com/"))
+            val dataSourceFactory = DefaultDataSource.Factory(appContext, httpFactory)
+            ExoPlayer.Builder(appContext)
+                .setMediaSourceFactory(DefaultMediaSourceFactory(dataSourceFactory))
+                .build()
+                .apply {
+                    volume = 0f
+                    repeatMode = Player.REPEAT_MODE_ONE
+                }
+        }
     }
 
     LaunchedEffect(videoId, selectedHeight) {
         loading = true
         error = false
-        stream = null
-        videoPlayer.pause()
-        videoPlayer.clearMediaItems()
         try {
-            val resolved = MusicVideoStreamResolver.resolve(videoId, selectedHeight)
+            val cached = MusicVideoPlayerSession.loadedStream
+                ?.takeIf {
+                    MusicVideoPlayerSession.loadedVideoId == videoId &&
+                        MusicVideoPlayerSession.loadedHeight == selectedHeight &&
+                        videoPlayer.mediaItemCount > 0
+                }
+            val resolved = cached ?: MusicVideoStreamResolver.resolve(videoId, selectedHeight)
             stream = resolved
             resolvedHeights = resolved.heights
             videoAspectRatio = resolved.aspectRatio
             onAspectRatioChanged(resolved.aspectRatio)
-            videoPlayer.setMediaItem(MediaItem.fromUri(resolved.url))
-            videoPlayer.prepare()
-            videoPlayer.seekTo(positionMs.coerceAtLeast(0L))
+            if (cached == null) {
+                videoPlayer.pause()
+                videoPlayer.clearMediaItems()
+                videoPlayer.setMediaItem(MediaItem.fromUri(resolved.url))
+                videoPlayer.prepare()
+                MusicVideoPlayerSession.markLoaded(videoId, selectedHeight, resolved)
+            }
+            if (kotlin.math.abs(videoPlayer.currentPosition - positionMs) > 900L) {
+                videoPlayer.seekTo(positionMs.coerceAtLeast(0L))
+            }
             videoPlayer.playWhenReady = isPlaying
         } catch (_: Throwable) {
             error = true
@@ -264,10 +295,6 @@ internal fun MusicVideoArtwork(
         if (stream != null && kotlin.math.abs(videoPlayer.currentPosition - positionMs) > 2500L) {
             videoPlayer.seekTo(positionMs.coerceAtLeast(0L))
         }
-    }
-
-    DisposableEffect(videoPlayer) {
-        onDispose { videoPlayer.release() }
     }
 
     LaunchedEffect(fullscreen) {
