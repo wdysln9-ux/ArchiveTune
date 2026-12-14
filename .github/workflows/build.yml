@@ -309,7 +309,16 @@ jobs:
           fi
           mv "${SIGNED_APKS[0]}" "$RELEASE_DIR/out/${{ steps.variant.outputs.apk_name }}"
   
+      - name: Upload Release APK artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: ${{ steps.variant.outputs.apk_name }}
+          path: ${{ steps.release_dir.outputs.release_dir }}/out/${{ steps.variant.outputs.apk_name }}
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Publish Signed Release APK to Private R2
+        if: ${{ secrets.R2_ACCESS_KEY_ID != '' && secrets.R2_SECRET_ACCESS_KEY != '' && vars.R2_ACCOUNT_ID != '' && vars.R2_BUCKET != '' }}
         shell: bash
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
@@ -323,6 +332,7 @@ jobs:
 
   finalizeEarlyAccess:
     name: Finalize Build and Enforce R2 Retention
+    if: ${{ secrets.R2_ACCESS_KEY_ID != '' && secrets.R2_SECRET_ACCESS_KEY != '' && vars.R2_ACCOUNT_ID != '' && vars.R2_BUCKET != '' }}
     runs-on: ubuntu-latest
     needs: build
     steps:
