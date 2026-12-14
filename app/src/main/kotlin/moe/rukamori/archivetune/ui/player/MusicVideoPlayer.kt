@@ -63,6 +63,7 @@ import androidx.media3.ui.PlayerView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -227,12 +228,19 @@ internal fun MusicVideoArtwork(
     LaunchedEffect(videoId, selectedHeight) {
         loading = true
         error = false
+        // Keep audio and video from drifting while a new URL or quality is prepared.
+        val shouldResumeAudio = isPlaying
+        if (shouldResumeAudio) audioPlayer.pause()
+        videoPlayer.playWhenReady = false
         try {
             val cached = MusicVideoPlayerSession.loadedStream
                 ?.takeIf {
                     MusicVideoPlayerSession.loadedVideoId == videoId &&
                         MusicVideoPlayerSession.loadedHeight == selectedHeight &&
-                        videoPlayer.mediaItemCount > 0
+                        videoPlayer.mediaItemCount > 0 &&
+                        videoPlayer.playbackState != Player.STATE_IDLE &&
+                        videoPlayer.playbackState != Player.STATE_ENDED &&
+                        videoPlayer.playerError == null
                 }
             val resolved = cached ?: MusicVideoStreamResolver.resolve(videoId, selectedHeight)
             stream = resolved
@@ -249,7 +257,17 @@ internal fun MusicVideoArtwork(
             if (kotlin.math.abs(videoPlayer.currentPosition - positionMs) > 900L) {
                 videoPlayer.seekTo(positionMs.coerceAtLeast(0L))
             }
+            val ready = withTimeoutOrNull(25_000L) {
+                while (videoPlayer.playbackState != Player.STATE_READY && videoPlayer.playerError == null) {
+                    delay(100L)
+                }
+                videoPlayer.playbackState == Player.STATE_READY
+            } ?: false
+            if (!ready) throw IOException("Video tidak mencapai status siap diputar.")
             videoPlayer.playWhenReady = isPlaying
+            if (shouldResumeAudio && isPlaying) audioPlayer.play()
+        } catch (_: kotlinx.coroutines.CancellationException) {
+            throw
         } catch (_: Throwable) {
             error = true
         } finally {
@@ -267,7 +285,7 @@ internal fun MusicVideoArtwork(
                     }
                 } else if (playbackState == Player.STATE_READY && resumeAudioAfterVideoBuffer) {
                     resumeAudioAfterVideoBuffer = false
-                    audioPlayer.play()
+                    if (isPlaying) audioPlayer.play()
                 }
             }
         }
@@ -281,18 +299,26 @@ internal fun MusicVideoArtwork(
 
     LaunchedEffect(stream, isPlaying) {
         while (stream != null && isPlaying) {
-            delay(750)
+            delay(1_000L)
             if (videoPlayer.playbackState == Player.STATE_READY && audioPlayer.isPlaying) {
                 val drift = audioPlayer.currentPosition - videoPlayer.currentPosition
-                if (kotlin.math.abs(drift) > 700L) {
+                // Small timing differences are normal. Avoid repeatedly seeking during playback.
+                if (kotlin.math.abs(drift) > 1_800L) {
                     videoPlayer.seekTo(audioPlayer.currentPosition.coerceAtLeast(0L))
                 }
             }
         }
     }
 
+    var lastObservedAudioPosition by remember(videoId) { mutableStateOf(positionMs) }
     LaunchedEffect(positionMs, stream) {
-        if (stream != null && kotlin.math.abs(videoPlayer.currentPosition - positionMs) > 700L) {
+        val audioJump = kotlin.math.abs(positionMs - lastObservedAudioPosition)
+        lastObservedAudioPosition = positionMs
+        // Only treat a large discontinuity as a user seek; ordinary progress ticks must not seek video.
+        if (stream != null && audioJump > 1_800L &&
+            kotlin.math.abs(videoPlayer.currentPosition - positionMs) > 1_200L &&
+            videoPlayer.playbackState == Player.STATE_READY
+        ) {
             videoPlayer.seekTo(positionMs.coerceAtLeast(0L))
         }
     }
