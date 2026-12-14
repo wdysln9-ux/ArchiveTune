@@ -29,6 +29,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -230,6 +231,7 @@ fun V11PlayerContent(
     onCollapseClick: () -> Unit,
     onQueueClick: () -> Unit,
     onLyricsClick: () -> Unit,
+    onLyricsLongClick: () -> Unit,
     showInlineLyrics: Boolean,
     lyricsSyncOffset: Int,
     onSliderValueChange: (Long) -> Unit,
@@ -334,6 +336,7 @@ fun V11PlayerContent(
             showSleepCountdown = !narrow,
             onQueueClick = onQueueClick,
             onLyricsClick = onLyricsClick,
+            onLyricsLongClick = onLyricsLongClick,
             onLikeClick = playerConnection::toggleLike,
             onAddToPlaylistClick = onAddToPlaylistClick,
             onSleepTimerClick = onSleepTimerClick,
@@ -1034,6 +1037,7 @@ private fun V11ActionToolbar(
     showSleepCountdown: Boolean,
     onQueueClick: () -> Unit,
     onLyricsClick: () -> Unit,
+    onLyricsLongClick: () -> Unit,
     onLikeClick: () -> Unit,
     onAddToPlaylistClick: () -> Unit,
     onSleepTimerClick: () -> Unit,
@@ -1058,8 +1062,22 @@ private fun V11ActionToolbar(
         IconButton(onClick = onQueueClick, shapes = IconButtonDefaults.shapes(), colors = iconColors) {
             Icon(painterResource(R.drawable.queue_music), contentDescription = stringResource(R.string.queue))
         }
-        IconButton(onClick = onLyricsClick, shapes = IconButtonDefaults.shapes(), colors = iconColors) {
-            Icon(painterResource(R.drawable.lyrics), contentDescription = stringResource(R.string.lyrics))
+        Box(
+            modifier =
+                Modifier
+                    .size(48.dp)
+                    .combinedClickable(
+                        onClick = onLyricsClick,
+                        onLongClick = onLyricsLongClick,
+                    ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                painterResource(R.drawable.lyrics),
+                contentDescription = stringResource(R.string.lyrics),
+                tint = palette.onAccent,
+                modifier = Modifier.size(24.dp),
+            )
         }
         FilledTonalIconToggleButton(
             checked = liked,
