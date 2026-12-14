@@ -1157,12 +1157,20 @@ private fun buildSyncedLyrics(
             val mainSyllables = wordsForMain.toKaraokeSyllables(wordPhonetics)
 
             val lineStart = entry.time.coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
-            val lineEnd =
+            val rawLineEnd =
                 if (entry.durationMs > 0L) {
                     (entry.time + entry.durationMs).coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
                 } else {
                     mainSyllables.maxOf(KaraokeSyllable::end)
                 }
+            // A previous karaoke line must stop being focused when the next lyric begins.
+            // Otherwise overlapping provider durations keep completed lines at active brightness.
+            val nextLineStart = entries.getOrNull(index + 1)?.time
+                ?.takeIf { it > entry.time }
+                ?.coerceIn(0L, Int.MAX_VALUE.toLong())
+                ?.minus(1L)
+                ?.toInt()
+            val lineEnd = minOf(rawLineEnd, nextLineStart ?: rawLineEnd)
             if (lineEnd <= lineStart) return@forEachIndexed
 
             val accompanimentLines =
