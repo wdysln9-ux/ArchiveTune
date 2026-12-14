@@ -4864,14 +4864,6 @@ fun V10PlayerContent(
                 }
 
                 EditorialCircleButton(
-                    onClick = onLyricsClick,
-                    accent = accent,
-                    field = field,
-                    size = 44.dp
-                ) {
-                    Icon(painter = painterResource(R.drawable.lyrics), contentDescription = "Lyrics", modifier = Modifier.size(22.dp))
-                }
-                EditorialCircleButton(
                     onClick = onMenuClick,
                     accent = accent,
                     field = field,
