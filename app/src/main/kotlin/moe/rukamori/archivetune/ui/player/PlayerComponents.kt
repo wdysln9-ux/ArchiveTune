@@ -3339,7 +3339,6 @@ private fun V9PortraitContent(
                 onLyricsClick = onLyricsClick,
                 onQueueClick = onQueueClick,
                 onMenuClick = onMenuClick,
-                showLyrics = false,
             )
 
             Spacer(Modifier.height(headerGap))
@@ -3611,8 +3610,7 @@ private fun V9LandscapeContent(
                     onLyricsClick = onLyricsClick,
                     onQueueClick = onQueueClick,
                     onMenuClick = onMenuClick,
-                    showLyrics = false,
-                )
+                    )
 
                 Spacer(Modifier.height(4.dp))
 
@@ -3669,7 +3667,6 @@ private fun V9Header(
     onLyricsClick: () -> Unit,
     onQueueClick: () -> Unit,
     onMenuClick: () -> Unit,
-    showLyrics: Boolean,
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -3718,16 +3715,6 @@ private fun V9Header(
                 shape = RoundedCornerShape(22.dp),
                 onClick = onMenuClick,
             )
-            if (showLyrics) {
-                V9HeaderButton(
-                    iconRes = R.drawable.lyrics,
-                    contentDescription = stringResource(R.string.lyrics),
-                    containerColor = containerColor,
-                    iconColor = iconColor,
-                    shape = RoundedCornerShape(22.dp),
-                    onClick = onLyricsClick,
-                )
-            }
         }
     }
 }
