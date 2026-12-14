@@ -3308,6 +3308,7 @@ private fun V9PortraitContent(
     modifier: Modifier = Modifier,
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        var videoAspectRatio by remember(videoId) { mutableStateOf(16f / 9f) }
         val horizontalPadding = if (maxWidth < 380.dp) 16.dp else 20.dp
         val compactHeight = maxHeight < 760.dp
         val veryCompactHeight = maxHeight < 700.dp
@@ -3360,8 +3361,10 @@ private fun V9PortraitContent(
                     canvasFallbackUrl = canvasFallbackUrl,
                     isPlaying = isPlaying,
                     placeholderColor = textBackgroundColor.copy(alpha = 0.08f),
+                    videoAspectRatio = videoAspectRatio,
+                    onAspectRatioChanged = { videoAspectRatio = it },
                     modifier = Modifier.aspectRatio(
-                    if (isMusicVideo) 16f / 9f else 1f,
+                    if (isMusicVideo) videoAspectRatio else 1f,
                     matchHeightConstraintsFirst = true,
                 )
                 )
@@ -3546,9 +3549,10 @@ private fun V9LandscapeContent(
     modifier: Modifier = Modifier,
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        var videoAspectRatio by remember(videoId) { mutableStateOf(16f / 9f) }
         val artworkSize =
             (maxHeight - 16.dp)
-                .coerceAtMost(maxWidth * if (isMusicVideo) 0.24f else 0.4f)
+                .coerceAtMost(maxWidth * if (isMusicVideo) 0.42f / videoAspectRatio else 0.4f)
                 .coerceAtLeast(0.dp)
 
         Row(
@@ -3570,6 +3574,8 @@ private fun V9LandscapeContent(
                 canvasFallbackUrl = canvasFallbackUrl,
                 isPlaying = isPlaying,
                 size = artworkSize,
+                videoAspectRatio = videoAspectRatio,
+                onAspectRatioChanged = { videoAspectRatio = it },
                 placeholderColor = textBackgroundColor.copy(alpha = 0.08f),
             )
 
@@ -3828,10 +3834,12 @@ private fun V9Artwork(
     placeholderColor: Color,
     modifier: Modifier = Modifier,
     size: Dp? = null,
+    videoAspectRatio: Float = 16f / 9f,
+    onAspectRatioChanged: (Float) -> Unit = {},
 ) {
     val artworkRequest = rememberOfflineArtworkImageRequest(artworkUrl)
     val baseModifier = if (size != null) {
-        if (isMusicVideo) Modifier.width(size * (16f / 9f)).height(size) else Modifier.size(size)
+        if (isMusicVideo) Modifier.width(size * videoAspectRatio).height(size) else Modifier.size(size)
     } else Modifier
     if (isMusicVideo) {
         MusicVideoArtwork(
@@ -3840,6 +3848,7 @@ private fun V9Artwork(
             audioPlayer = audioPlayer,
             positionMs = positionMs,
             modifier = modifier.then(baseModifier),
+            onAspectRatioChanged = onAspectRatioChanged,
             fallback = {
                 Box(
                     modifier = Modifier
@@ -5252,6 +5261,7 @@ private fun EditorialDieCutArt(
         contentAlignment = Alignment.Center
     ) {
         if (maxWidth < 50.dp || maxHeight < 50.dp) return@BoxWithConstraints
+        var videoAspectRatio by remember(mediaMetadataId) { mutableStateOf(16f / 9f) }
         val artSize = minOf(maxWidth, maxHeight) * 0.95f
 
         val view = androidx.compose.ui.platform.LocalView.current
@@ -5264,7 +5274,7 @@ private fun EditorialDieCutArt(
 
         Box(
             modifier = Modifier
-                .then(if (isMusicVideo) Modifier.width(artSize).aspectRatio(16f / 9f) else Modifier.size(artSize))
+                .then(if (isMusicVideo) Modifier.width(artSize).aspectRatio(videoAspectRatio) else Modifier.size(artSize))
                 .graphicsLayer {
                     scaleX = artScale
                     scaleY = artScale
@@ -5281,6 +5291,7 @@ private fun EditorialDieCutArt(
                     positionMs = positionMs,
                     modifier = Modifier.fillMaxSize(),
                     clipShape = if (isMusicVideo) RoundedCornerShape(28.dp) else dieCutShape,
+                    onAspectRatioChanged = { videoAspectRatio = it },
                     fallback = {
                         if (artworkUrl != null) {
                             AsyncImage(
