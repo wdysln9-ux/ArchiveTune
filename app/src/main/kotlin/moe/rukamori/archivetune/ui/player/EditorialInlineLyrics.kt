@@ -43,6 +43,7 @@ internal fun EditorialInlineLyrics(
     lyricsSyncOffset: Int,
     textColor: Color,
     modifier: Modifier = Modifier,
+    focusAnchorFraction: Float = 0.45f,
 ) {
     val playerConnection = LocalPlayerConnection.current ?: return
     val context = LocalContext.current
@@ -110,6 +111,7 @@ internal fun EditorialInlineLyrics(
                     textColorOverride = textColor,
                     lyricsLineBlurOverride = false,
                     lyricsRenderViewModel = lyricsRenderViewModel,
+                    focusAnchorFraction = focusAnchorFraction,
                 )
             }
             LyricsRenderScreenState.Empty,
