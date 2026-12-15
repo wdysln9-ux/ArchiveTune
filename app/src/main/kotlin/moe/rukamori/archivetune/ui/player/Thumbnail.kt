@@ -518,7 +518,23 @@ fun Thumbnail(
                                                 .let { if (shouldCropArtwork) it.aspectRatio(1f) else it },
                                     )
 
-                                    if (shouldUseCanvas &&
+                                    if (shouldUseCanvas && item.metadata?.isMusicVideo == true) {
+                                        MusicVideoArtwork(
+                                            videoId = item.mediaId,
+                                            isPlaying = isPlaying,
+                                            audioPlayer = playerConnection.player,
+                                            positionMs = sliderPositionProvider() ?: playerConnection.player.currentPosition,
+                                            modifier = Modifier.fillMaxSize(),
+                                            fallback = {
+                                                AsyncImage(
+                                                    model = thumbnailArtworkRequest,
+                                                    contentDescription = null,
+                                                    contentScale = if (shouldCropArtwork) ContentScale.Crop else ContentScale.Fit,
+                                                    modifier = Modifier.fillMaxSize(),
+                                                )
+                                            },
+                                        )
+                                    } else if (shouldUseCanvas &&
                                         (!primaryCanvasUrl.isNullOrBlank() || !fallbackCanvasUrl.isNullOrBlank())
                                     ) {
                                         CanvasArtworkPlayer(
