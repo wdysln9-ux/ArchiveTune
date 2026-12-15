@@ -897,6 +897,11 @@ fun Lyrics(
                                     1f
                                 }
 
+                                // Completed lines stay at the same dim level as the nearest upcoming line.
+                                index < displayedCurrentLineIndex -> {
+                                    0.52f
+                                }
+
                                 distance == 1 -> {
                                     0.52f
                                 }
