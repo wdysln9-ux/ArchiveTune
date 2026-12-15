@@ -246,7 +246,7 @@ fun V11PlayerContent(
             videoId = mediaMetadata.id,
             ytmUrl = mediaMetadata.thumbnailUrl?.highRes(),
             lowDataMode = rememberLowDataModeActive(),
-            isMusicVideo = mediaMetadata.isMusicVideo,
+            isMusicVideo = (mediaMetadata.isMusicVideo || mediaMetadata.isPodcast),
         )
     val titleActions = rememberPlayerTitleActions(mediaMetadata, navController, state)
     val queue by playerConnection.queue.collectAsState()
@@ -366,7 +366,7 @@ fun V11PlayerContent(
                         modifier = Modifier.weight(0.45f).fillMaxSize(),
                         contentAlignment = Alignment.Center,
                     ) {
-                        artwork(if (mediaMetadata.isMusicVideo) maxWidth else min(maxWidth, maxHeight) * 0.82f)
+                        artwork(if ((mediaMetadata.isMusicVideo || mediaMetadata.isPodcast)) maxWidth else min(maxWidth, maxHeight) * 0.82f)
                         if (showInlineLyrics) {
                             EditorialInlineLyrics(
                                 mediaMetadata = mediaMetadata,
@@ -423,7 +423,7 @@ fun V11PlayerContent(
                 ) {
                     val cap = if (wide) 480.dp else 400.dp
                     artwork(
-                        if (mediaMetadata.isMusicVideo) maxWidth
+                        if ((mediaMetadata.isMusicVideo || mediaMetadata.isPodcast)) maxWidth
                         else minOf(maxWidth - 64.dp, maxHeight * 0.86f, cap),
                     )
                     if (showInlineLyrics) {
@@ -600,7 +600,7 @@ private fun V11ArtworkStage(
                 modifier =
                     Modifier
                         .then(
-                            if (shown.metadata.isMusicVideo) Modifier.fillMaxWidth().aspectRatio(16f / 9f)
+                            if ((shown.metadata.isMusicVideo || shown.metadata.isPodcast)) Modifier.fillMaxWidth().aspectRatio(16f / 9f)
                             else Modifier.size(artSize),
                         )
                         .graphicsLayer {
@@ -609,10 +609,10 @@ private fun V11ArtworkStage(
                             rotationZ = if (animationsDisabled) 0f else drag / artSize.toPx() * 10f
                             scaleX = cardScale
                             scaleY = cardScale
-                            shadowElevation = if (shown.metadata.isMusicVideo) 0f else 20.dp.toPx()
-                            this.shape = if (shown.metadata.isMusicVideo) androidx.compose.ui.graphics.RectangleShape else shape
-                            clip = !shown.metadata.isMusicVideo
-                        }.background(if (shown.metadata.isMusicVideo) Color.Black else palette.onField.copy(alpha = 0.12f))
+                            shadowElevation = if ((shown.metadata.isMusicVideo || shown.metadata.isPodcast)) 0f else 20.dp.toPx()
+                            this.shape = if ((shown.metadata.isMusicVideo || shown.metadata.isPodcast)) androidx.compose.ui.graphics.RectangleShape else shape
+                            clip = !(shown.metadata.isMusicVideo || shown.metadata.isPodcast)
+                        }.background(if ((shown.metadata.isMusicVideo || shown.metadata.isPodcast)) Color.Black else palette.onField.copy(alpha = 0.12f))
                         .pointerInput(isRtl) {
                             val tracker = VelocityTracker()
                             val nextSign = if (isRtl) 1f else -1f
@@ -698,7 +698,7 @@ private fun V11ArtworkStage(
                                 scaleY = 1.12f
                             },
                 )
-                if (shown.key.id == frame.key.id && shown.metadata.isMusicVideo) {
+                if (shown.key.id == frame.key.id && (shown.metadata.isMusicVideo || shown.metadata.isPodcast)) {
                     MusicVideoArtwork(
                         videoId = shown.metadata.id,
                         isPlaying = isPlaying,
