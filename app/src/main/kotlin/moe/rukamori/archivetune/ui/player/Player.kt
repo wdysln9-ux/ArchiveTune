@@ -1463,6 +1463,16 @@ fun BottomSheetPlayer(
                                 .fillMaxSize()
                                 .background(littleBackground),
                     ) {
+                        if (mediaMetadata?.isMusicVideo == true && mediaMetadata.id.isNotBlank()) {
+                            MusicVideoArtwork(
+                                videoId = mediaMetadata.id,
+                                isPlaying = isPlaying,
+                                audioPlayer = playerConnection.player,
+                                positionMs = sliderPosition ?: position,
+                                modifier = Modifier.fillMaxSize(),
+                                fallback = {},
+                            )
+                        }
                         Box(
                             modifier =
                                 Modifier
@@ -1775,6 +1785,16 @@ fun BottomSheetPlayer(
                                 .fillMaxSize()
                                 .background(littleBackground),
                     ) {
+                        if (mediaMetadata?.isMusicVideo == true && mediaMetadata.id.isNotBlank()) {
+                            MusicVideoArtwork(
+                                videoId = mediaMetadata.id,
+                                isPlaying = isPlaying,
+                                audioPlayer = playerConnection.player,
+                                positionMs = sliderPosition ?: position,
+                                modifier = Modifier.fillMaxSize(),
+                                fallback = {},
+                            )
+                        }
                         Box(
                             modifier =
                                 Modifier
