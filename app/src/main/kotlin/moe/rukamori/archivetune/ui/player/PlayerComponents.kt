@@ -2240,6 +2240,7 @@ fun V8PlayerContent(
             subtitle = subtitle,
             artists = mediaMetadata.artists,
             artworkUrl = artworkUrl,
+            playerConnection = playerConnection,
             canvasSource = canvasSource,
             canvasPrimaryUrl = canvasPrimaryUrl,
             canvasFallbackUrl = canvasFallbackUrl,
@@ -2327,6 +2328,7 @@ private fun V8PortraitContent(
     subtitle: String,
     artists: List<MediaMetadata.Artist>,
     artworkUrl: String?,
+    playerConnection: PlayerConnection,
     canvasSource: CanvasSource?,
     canvasPrimaryUrl: String?,
     canvasFallbackUrl: String?,
@@ -3365,7 +3367,7 @@ private fun V9PortraitContent(
                     // Music videos bleed through the content's horizontal inset so the
                     // video reaches both physical screen edges. Artwork keeps its normal size.
                     modifier = if (isMusicVideo) {
-                        Modifier.requiredWidth(maxWidth).aspectRatio(videoAspectRatio)
+                        Modifier.requiredWidth(this@BoxWithConstraints.maxWidth).aspectRatio(videoAspectRatio)
                     } else {
                         Modifier.aspectRatio(1f, matchHeightConstraintsFirst = true)
                     },
