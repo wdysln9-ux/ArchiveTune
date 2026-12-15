@@ -166,6 +166,7 @@ private object MusicVideoStreamResolver {
 
 private object MusicVideoPlayerSession {
     var isBuffering by mutableStateOf(false)
+    var isLoading by mutableStateOf(false)
     @Volatile private var sharedPlayer: ExoPlayer? = null
     var loadedVideoId: String? = null
     var loadedHeight: Int? = null
@@ -184,7 +185,7 @@ private object MusicVideoPlayerSession {
 }
 
 internal val isMusicVideoBuffering: Boolean
-    get() = MusicVideoPlayerSession.isBuffering
+    get() = MusicVideoPlayerSession.isBuffering || MusicVideoPlayerSession.isLoading
 
 internal suspend fun fetchMusicVideoViewCount(videoId: String): Long? =
     runCatching { MusicVideoStreamResolver.getViewCount(videoId) }.getOrNull()
@@ -240,6 +241,7 @@ internal fun MusicVideoArtwork(
 
     LaunchedEffect(videoId, selectedHeight) {
         MusicVideoPlayerSession.isBuffering = false
+        MusicVideoPlayerSession.isLoading = true
         loading = true
         error = false
         // Keep audio and video from drifting while a new URL or quality is prepared.
@@ -286,6 +288,7 @@ internal fun MusicVideoArtwork(
             error = true
         } finally {
             loading = false
+            MusicVideoPlayerSession.isLoading = false
         }
     }
 
