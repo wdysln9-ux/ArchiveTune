@@ -2527,7 +2527,7 @@ private fun LittlePlayerContent(
 
         val artistsText =
             remember(mediaMetadata.artists) {
-                mediaMetadata.artists.joinToString(separator = ", ") { artist -> artist.name }
+                artistNamesWithViews(mediaMetadata.artists)
             }
 
         Column(
