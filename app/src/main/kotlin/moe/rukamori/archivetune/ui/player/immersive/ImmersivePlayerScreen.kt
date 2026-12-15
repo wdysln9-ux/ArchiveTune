@@ -393,7 +393,7 @@ private fun ImmersiveBackdrop(
 ) {
     val playerConnection = LocalPlayerConnection.current
     val currentMetadata = playerConnection?.mediaMetadata?.value
-    val isMusicVideo = currentMetadata?.id == mediaId && currentMetadata.isMusicVideo
+    val isMusicVideo = currentMetadata?.id == mediaId && (currentMetadata.isMusicVideo || currentMetadata.isPodcast)
     val artworkRequest = rememberOfflineArtworkImageRequest(artworkUrl)
     val hazeState = rememberHazeState()
     val artworkPlaceholder = painterResource(R.drawable.immersive_artwork_placeholder)
