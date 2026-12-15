@@ -444,8 +444,8 @@ fun BottomSheetPlayer(
     val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
     // Automatically open the animated player sheet for items that use the in-player video surface.
     // Keying by media ID ensures this runs once per newly selected video, not whenever the sheet recomposes.
-    LaunchedEffect(mediaMetadata?.id, mediaMetadata?.isMusicVideo) {
-        if (mediaMetadata?.isMusicVideo == true && !state.isExpandedOrExpanding) {
+    LaunchedEffect(mediaMetadata?.id, mediaMetadata?.isMusicVideo, mediaMetadata?.isPodcast) {
+        if (mediaMetadata?.let { it.isMusicVideo || it.isPodcast } == true && !state.isExpandedOrExpanding) {
             state.expandSoft()
         }
     }
@@ -476,7 +476,7 @@ fun BottomSheetPlayer(
             videoId = mediaMetadata?.id,
             ytmUrl = mediaMetadata?.thumbnailUrl?.highRes(),
             lowDataMode = lowDataModeActive,
-            isMusicVideo = mediaMetadata?.isMusicVideo ?: false,
+            isMusicVideo = mediaMetadata?.let { it.isMusicVideo || it.isPodcast } ?: false,
         )
     val sliderStyle by rememberEnumPreference(SliderStyleKey, SliderStyle.Standard)
     val canvasState by canvasViewModel.state.collectAsStateWithLifecycle()
@@ -1470,7 +1470,7 @@ fun BottomSheetPlayer(
                                 .fillMaxSize()
                                 .background(littleBackground),
                     ) {
-                        mediaMetadata?.takeIf { it.isMusicVideo && it.id.isNotBlank() }?.let { videoMetadata ->
+                        mediaMetadata?.takeIf { (it.isMusicVideo || it.isPodcast) && it.id.isNotBlank() }?.let { videoMetadata ->
                             MusicVideoArtwork(
                                 videoId = videoMetadata.id,
                                 isPlaying = isPlaying,
@@ -1577,7 +1577,7 @@ fun BottomSheetPlayer(
                                 videoId = mediaMetadata?.id,
                                 ytmUrl = mediaMetadata?.thumbnailUrl,
                                 lowDataMode = lowDataModeActive,
-                                isMusicVideo = mediaMetadata?.isMusicVideo ?: false,
+                                isMusicVideo = mediaMetadata?.let { it.isMusicVideo || it.isPodcast } ?: false,
                             )
                         V8PlayerBackdrop(
                             thumbnailUrl = v8SwapState.displayUrl,
@@ -1802,7 +1802,7 @@ fun BottomSheetPlayer(
                                 .fillMaxSize()
                                 .background(littleBackground),
                     ) {
-                        mediaMetadata?.takeIf { it.isMusicVideo && it.id.isNotBlank() }?.let { videoMetadata ->
+                        mediaMetadata?.takeIf { (it.isMusicVideo || it.isPodcast) && it.id.isNotBlank() }?.let { videoMetadata ->
                             MusicVideoArtwork(
                                 videoId = videoMetadata.id,
                                 isPlaying = isPlaying,
@@ -1911,7 +1911,7 @@ fun BottomSheetPlayer(
                                 videoId = mediaMetadata?.id,
                                 ytmUrl = mediaMetadata?.thumbnailUrl,
                                 lowDataMode = lowDataModeActive,
-                                isMusicVideo = mediaMetadata?.isMusicVideo ?: false,
+                                isMusicVideo = mediaMetadata?.let { it.isMusicVideo || it.isPodcast } ?: false,
                             )
                         V8PlayerBackdrop(
                             thumbnailUrl = v8SwapState.displayUrl,
