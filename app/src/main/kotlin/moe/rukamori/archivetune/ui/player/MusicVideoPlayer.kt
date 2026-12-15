@@ -51,10 +51,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.datasource.DefaultDataSource
@@ -207,7 +211,7 @@ internal fun MusicVideoArtwork(
     var loading by remember(videoId, selectedHeight) { mutableStateOf(true) }
     var controlsVisible by remember(videoId) { mutableStateOf(false) }
     var qualityMenuExpanded by remember { mutableStateOf(false) }
-    var fullscreen by remember(videoId) { mutableStateOf(false) }
+    var fullscreen by androidx.compose.runtime.saveable.rememberSaveable(videoId) { mutableStateOf(false) }
     var resolvedHeights by remember(videoId) { mutableStateOf(listOf(360, 480, 720, 1080)) }
     var videoAspectRatio by remember(videoId) { mutableStateOf(16f / 9f) }
     var resumeAudioAfterVideoBuffer by remember(videoId) { mutableStateOf(false) }
@@ -330,13 +334,15 @@ internal fun MusicVideoArtwork(
     LaunchedEffect(fullscreen) {
         val activity = context.findActivity()
         if (fullscreen) {
-            activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+            activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
         } else {
             activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         }
     }
 
-    DisposableEffect(context) {
+    // Do not reset orientation from a context-keyed effect: configuration changes during
+    // rotation can dispose it and immediately force the activity back to portrait.
+    DisposableEffect(videoId) {
         onDispose {
             context.findActivity()?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         }
@@ -436,6 +442,21 @@ internal fun MusicVideoArtwork(
             onDismissRequest = { fullscreen = false },
             properties = DialogProperties(usePlatformDefaultWidth = false),
         ) {
+            val dialogView = LocalView.current
+            val dialogWindow = (dialogView.parent as? DialogWindowProvider)?.window
+            DisposableEffect(dialogWindow) {
+                val controller = dialogWindow?.let {
+                    WindowCompat.getInsetsController(it, it.decorView)
+                }
+                controller?.systemBarsBehavior =
+                    WindowInsetsCompat.Type.systemBars().let {
+                        androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                    }
+                controller?.hide(WindowInsetsCompat.Type.systemBars())
+                onDispose {
+                    controller?.show(WindowInsetsCompat.Type.systemBars())
+                }
+            }
             Box(Modifier.fillMaxSize().background(Color.Black)) {
                 VideoSurface(isFullscreen = true)
             }
