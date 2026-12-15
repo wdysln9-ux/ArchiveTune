@@ -2210,7 +2210,7 @@ fun V8PlayerContent(
             videoId = mediaMetadata.id,
             ytmUrl = baseArtworkUrl,
             lowDataMode = rememberLowDataModeActive(),
-            isMusicVideo = mediaMetadata.isMusicVideo,
+            isMusicVideo = (mediaMetadata.isMusicVideo || mediaMetadata.isPodcast),
         )
     val artworkUrl = thumbnailSwapState.displayUrl
     val subtitle = queueTitle ?: mediaMetadata.album?.title.orEmpty()
@@ -2391,7 +2391,7 @@ private fun V8PortraitContent(
                 72.dp +
                 bottomGap
         val maxArtworkSize =
-            (if (mediaMetadata.isMusicVideo) maxWidth * (9f / 16f) else maxWidth - contentPadding * 2)
+            (if ((mediaMetadata.isMusicVideo || mediaMetadata.isPodcast)) maxWidth * (9f / 16f) else maxWidth - contentPadding * 2)
                 .coerceAtMost(if (compactHeight) 360.dp else 420.dp)
         val artworkSize =
             maxArtworkSize
@@ -2420,7 +2420,7 @@ private fun V8PortraitContent(
             V8Artwork(
                 artworkUrl = artworkUrl,
                 videoId = mediaMetadata.id,
-                isMusicVideo = mediaMetadata.isMusicVideo,
+                isMusicVideo = (mediaMetadata.isMusicVideo || mediaMetadata.isPodcast),
                 audioPlayer = playerConnection.player,
                 positionMs = sliderPosition ?: position,
                 canvasSource = canvasSource,
@@ -2518,7 +2518,7 @@ private fun V8LandscapeContent(
             (maxHeight - 16.dp)
                 .coerceAtMost(
                     (maxWidth - horizontalPadding * 2 - contentGap) *
-                        (if (mediaMetadata.isMusicVideo) 0.44f * (9f / 16f) else 0.44f)
+                        (if ((mediaMetadata.isMusicVideo || mediaMetadata.isPodcast)) 0.44f * (9f / 16f) else 0.44f)
                 )
                 .coerceAtLeast(0.dp)
 
@@ -2533,7 +2533,7 @@ private fun V8LandscapeContent(
             V8Artwork(
                 artworkUrl = artworkUrl,
                 videoId = mediaMetadata.id,
-                isMusicVideo = mediaMetadata.isMusicVideo,
+                isMusicVideo = (mediaMetadata.isMusicVideo || mediaMetadata.isPodcast),
                 audioPlayer = playerConnection.player,
                 positionMs = sliderPosition ?: position,
                 canvasSource = canvasSource,
@@ -3149,7 +3149,7 @@ fun V9PlayerContent(
             videoId = mediaMetadata.id,
             ytmUrl = baseArtworkUrl,
             lowDataMode = rememberLowDataModeActive(),
-            isMusicVideo = mediaMetadata.isMusicVideo,
+            isMusicVideo = (mediaMetadata.isMusicVideo || mediaMetadata.isPodcast),
         )
     val artworkUrl = thumbnailSwapState.displayUrl
     val titleActions = rememberPlayerTitleActions(mediaMetadata, navController, state)
@@ -3202,7 +3202,7 @@ fun V9PlayerContent(
             artists = mediaMetadata.artists,
             artworkUrl = artworkUrl,
             videoId = mediaMetadata.id,
-            isMusicVideo = mediaMetadata.isMusicVideo,
+            isMusicVideo = (mediaMetadata.isMusicVideo || mediaMetadata.isPodcast),
             audioPlayer = playerConnection.player,
             positionMs = position,
             canvasSource = canvasSource,
@@ -3244,7 +3244,7 @@ fun V9PlayerContent(
             artists = mediaMetadata.artists,
             artworkUrl = artworkUrl,
             videoId = mediaMetadata.id,
-            isMusicVideo = mediaMetadata.isMusicVideo,
+            isMusicVideo = (mediaMetadata.isMusicVideo || mediaMetadata.isPodcast),
             audioPlayer = playerConnection.player,
             positionMs = position,
             canvasSource = canvasSource,
@@ -4134,7 +4134,7 @@ fun PlayerBackground(
             videoId = mediaMetadata?.id,
             ytmUrl = mediaMetadata?.thumbnailUrl,
             lowDataMode = rememberLowDataModeActive(),
-            isMusicVideo = mediaMetadata?.isMusicVideo ?: false,
+            isMusicVideo = mediaMetadata?.let { it.isMusicVideo || it.isPodcast } ?: false,
         )
     val backgroundThumbnailUrl = backgroundSwapState.displayUrl
     val styleAppliesBlur =
@@ -4687,7 +4687,7 @@ fun V10PlayerContent(
             videoId = mediaMetadata.id,
             ytmUrl = baseArtworkUrl,
             lowDataMode = rememberLowDataModeActive(),
-            isMusicVideo = mediaMetadata.isMusicVideo,
+            isMusicVideo = (mediaMetadata.isMusicVideo || mediaMetadata.isPodcast),
         )
     val artworkUrl = thumbnailSwapState.displayUrl
     val titleActions = rememberPlayerTitleActions(mediaMetadata, navController, state)
@@ -4720,7 +4720,7 @@ fun V10PlayerContent(
                         artworkUrl = artworkUrl,
                         mediaMetadataId = mediaMetadata.id,
                         videoId = mediaMetadata.id,
-                        isMusicVideo = mediaMetadata.isMusicVideo,
+                        isMusicVideo = (mediaMetadata.isMusicVideo || mediaMetadata.isPodcast),
                         audioPlayer = playerConnection.player,
                         positionMs = sliderPosition ?: position,
                         isPlaying = isPlaying,
@@ -4944,7 +4944,7 @@ fun V10PlayerContent(
                     artworkUrl = artworkUrl,
                     mediaMetadataId = mediaMetadata.id,
                     videoId = mediaMetadata.id,
-                    isMusicVideo = mediaMetadata.isMusicVideo,
+                    isMusicVideo = (mediaMetadata.isMusicVideo || mediaMetadata.isPodcast),
                     audioPlayer = playerConnection.player,
                     positionMs = sliderPosition ?: position,
                     isPlaying = isPlaying,
