@@ -1470,6 +1470,14 @@ fun BottomSheetPlayer(
                                 audioPlayer = playerConnection.player,
                                 positionMs = sliderPosition ?: position,
                                 modifier = Modifier.fillMaxSize(),
+                                poster = {
+                                    AsyncImage(
+                                        model = videoMetadata.thumbnailUrl?.highRes(),
+                                        contentDescription = "Poster lagu",
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize(),
+                                    )
+                                },
                                 fallback = {},
                             )
                         }
@@ -1792,6 +1800,14 @@ fun BottomSheetPlayer(
                                 audioPlayer = playerConnection.player,
                                 positionMs = sliderPosition ?: position,
                                 modifier = Modifier.fillMaxSize(),
+                                poster = {
+                                    AsyncImage(
+                                        model = videoMetadata.thumbnailUrl?.highRes(),
+                                        contentDescription = "Poster lagu",
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize(),
+                                    )
+                                },
                                 fallback = {},
                             )
                         }
