@@ -379,7 +379,7 @@ fun Thumbnail(
                                 Modifier
                                     .width(horizontalLazyGridItemWidth)
                                     .fillMaxSize()
-                                    .then(if (item.metadata?.isMusicVideo == true && shouldUseCanvas) Modifier else Modifier.padding(horizontal = PlayerHorizontalPadding))
+                                    .then(if (item.metadata?.let { it.isMusicVideo || it.isPodcast } == true && shouldUseCanvas) Modifier else Modifier.padding(horizontal = PlayerHorizontalPadding))
                                     .pointerInput(Unit) {
                                         detectTapGestures(
                                             onDoubleTap = { offset ->
@@ -425,7 +425,7 @@ fun Thumbnail(
                                     },
                             contentAlignment = Alignment.Center,
                         ) {
-                            val showEdgeToEdgeVideo = shouldUseCanvas && item.metadata?.isMusicVideo == true
+                            val showEdgeToEdgeVideo = shouldUseCanvas && item.metadata?.let { it.isMusicVideo || it.isPodcast } == true
                             Box(
                                 modifier =
                                     Modifier
@@ -472,7 +472,7 @@ fun Thumbnail(
                                             videoId = item.metadata?.id,
                                             ytmUrl = baseArtworkUrl,
                                             lowDataMode = lowDataModeActive,
-                                            isMusicVideo = item.metadata?.isMusicVideo ?: false,
+                                            isMusicVideo = item.metadata?.let { it.isMusicVideo || it.isPodcast } ?: false,
                                         )
 
                                     val displayUrl = thumbnailSwapState.displayUrl
@@ -525,7 +525,7 @@ fun Thumbnail(
                                                 .let { if (shouldCropArtwork) it.aspectRatio(1f) else it },
                                     )
 
-                                    if (shouldUseCanvas && item.metadata?.isMusicVideo == true) {
+                                    if (shouldUseCanvas && item.metadata?.let { it.isMusicVideo || it.isPodcast } == true) {
                                         MusicVideoArtwork(
                                             videoId = item.mediaId,
                                             isPlaying = isPlaying,
