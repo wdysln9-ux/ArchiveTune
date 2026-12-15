@@ -445,8 +445,12 @@ fun BottomSheetPlayer(
     // Automatically open the animated player sheet for items that use the in-player video surface.
     // Keying by media ID ensures this runs once per newly selected video, not whenever the sheet recomposes.
     LaunchedEffect(mediaMetadata?.id, mediaMetadata?.isMusicVideo, mediaMetadata?.isPodcast) {
-        if (mediaMetadata?.let { it.isMusicVideo || it.isPodcast } == true && !state.isExpandedOrExpanding) {
-            state.expandSoft()
+        if (mediaMetadata?.let { it.isMusicVideo || it.isPodcast } == true) {
+            if (!state.isExpandedOrExpanding) state.expandSoft()
+        } else {
+            // Video buffering belongs only to the video overlay. Do not let a previous
+            // video's shared ExoPlayer state keep ordinary song controls in loading mode.
+            clearMusicVideoBufferingState()
         }
     }
     val currentSong by playerConnection.currentSong.collectAsState(initial = null)
