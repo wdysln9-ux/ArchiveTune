@@ -187,6 +187,12 @@ private object MusicVideoPlayerSession {
 internal val isMusicVideoBuffering: Boolean
     get() = MusicVideoPlayerSession.isBuffering || MusicVideoPlayerSession.isLoading
 
+// Clear video-only loading state when the queue moves to ordinary audio.
+internal fun clearMusicVideoBufferingState() {
+    MusicVideoPlayerSession.isBuffering = false
+    MusicVideoPlayerSession.isLoading = false
+}
+
 internal suspend fun fetchMusicVideoViewCount(videoId: String): Long? =
     runCatching { MusicVideoStreamResolver.getViewCount(videoId) }.getOrNull()
 
