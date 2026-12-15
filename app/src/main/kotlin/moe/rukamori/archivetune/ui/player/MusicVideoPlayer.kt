@@ -286,8 +286,12 @@ internal fun MusicVideoArtwork(
                 videoPlayer.playbackState == Player.STATE_READY
             } ?: false
             if (!ready) throw IOException("Video tidak mencapai status siap diputar.")
-            videoPlayer.playWhenReady = latestIsPlaying
-            if (shouldResumeAudio && latestIsPlaying) audioPlayer.play()
+            // Keep the playback intent captured before pausing audio for video preparation.
+            // audioPlayer.pause() can make the observed isPlaying value false while loading;
+            // using that transient value here would leave the ready video paused.
+            val shouldStartPlayback = shouldResumeAudio || latestIsPlaying
+            videoPlayer.playWhenReady = shouldStartPlayback
+            if (shouldStartPlayback) audioPlayer.play()
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (_: Throwable) {
@@ -321,8 +325,12 @@ internal fun MusicVideoArtwork(
         onDispose { videoPlayer.removeListener(listener) }
     }
 
-    LaunchedEffect(isPlaying, stream) {
-        videoPlayer.playWhenReady = isPlaying && stream != null
+    LaunchedEffect(isPlaying, stream, loading) {
+        // Do not overwrite the saved playback intent while loading pauses the audio player.
+        // Once preparation finishes, normal play/pause changes are synchronized again.
+        if (!loading) {
+            videoPlayer.playWhenReady = isPlaying && stream != null
+        }
     }
 
     LaunchedEffect(stream, isPlaying) {
