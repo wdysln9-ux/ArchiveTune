@@ -700,7 +700,6 @@ fun SongListItem(
 fun SongGridItem(
     song: Song,
     modifier: Modifier = Modifier,
-    viewCountText: String? = null,
     showLikedIcon: Boolean = true,
     showInLibraryIcon: Boolean = false,
     showDownloadIcon: Boolean = true,
@@ -719,6 +718,7 @@ fun SongGridItem(
     isActive: Boolean = false,
     isPlaying: Boolean = false,
     fillMaxWidth: Boolean = false,
+    viewCountText: String? = null,
 ) = GridItem(
     title = {
         GridTitle(text = song.song.title, isActive = isActive)
