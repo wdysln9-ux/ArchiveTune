@@ -268,8 +268,8 @@ internal fun MusicVideoArtwork(
             if (!ready) throw IOException("Video tidak mencapai status siap diputar.")
             videoPlayer.playWhenReady = latestIsPlaying
             if (shouldResumeAudio && latestIsPlaying) audioPlayer.play()
-        } catch (_: kotlinx.coroutines.CancellationException) {
-            throw
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (_: Throwable) {
             error = true
         } finally {
