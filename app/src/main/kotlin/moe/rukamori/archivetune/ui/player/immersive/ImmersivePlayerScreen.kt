@@ -92,6 +92,7 @@ import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.LocalPlayerConnection
+import moe.rukamori.archivetune.ui.player.MusicVideoArtwork
 import androidx.media3.common.Player
 import moe.rukamori.archivetune.ui.component.ListDialog
 import moe.rukamori.archivetune.canvas.CanvasVideo
