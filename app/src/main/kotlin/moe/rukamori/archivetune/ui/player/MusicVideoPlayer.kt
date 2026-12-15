@@ -43,6 +43,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImage
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -365,6 +367,13 @@ internal fun MusicVideoArtwork(
                     modifier = Modifier.fillMaxSize(),
                 )
             if (loading) {
+                // Keep the video thumbnail visible while the stream is being resolved and prepared.
+                AsyncImage(
+                    model = "https://i.ytimg.com/vi/$videoId/hqdefault.jpg",
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
                 Text("Memuat video…", color = Color.White, modifier = Modifier.align(Alignment.Center))
             } else if (error) {
                 Surface(
