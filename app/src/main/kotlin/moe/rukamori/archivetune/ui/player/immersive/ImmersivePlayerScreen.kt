@@ -639,7 +639,11 @@ private fun MetadataRow(
                             onAction(ImmersivePlayerAction.OpenAlbum)
                         },
             )
-            val artistText = remember(artists) { artists.joinToString(separator = " • ") { it.name } }
+            val artistText = remember(artists) {
+                val names = artists.joinToString(separator = " • ") { it.name }
+                val views = moe.rukamori.archivetune.ui.component.formatViewCountText(artists.firstOrNull()?.viewCountText)
+                if (views.isNullOrBlank()) names else listOf(names, views).filter(String::isNotBlank).joinToString(" • ")
+            }
             Text(
                 text = artistText,
                 color = ImmersiveSecondaryContentColor,
