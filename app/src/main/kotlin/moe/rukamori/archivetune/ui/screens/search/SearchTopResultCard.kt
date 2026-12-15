@@ -87,6 +87,7 @@ import moe.rukamori.archivetune.innertube.models.WatchEndpoint.WatchEndpointMusi
 import moe.rukamori.archivetune.innertube.models.YTItem
 import moe.rukamori.archivetune.playback.queues.YouTubeAlbumRadio
 import moe.rukamori.archivetune.playback.queues.YouTubeQueue
+import moe.rukamori.archivetune.ui.component.formatViewCountText
 import moe.rukamori.archivetune.ui.component.ImmersiveDetailColors
 import moe.rukamori.archivetune.ui.component.rememberImmersiveDetailColors
 import moe.rukamori.archivetune.ui.utils.navigateToAlbum
@@ -606,7 +607,7 @@ private fun topResultFacts(item: YTItem): List<TopResultFact> =
         is SongItem -> {
             listOfNotNull(
                 item.duration?.let { TopResultFact(R.drawable.timer, makeTimeString(it * 1000L)) },
-                item.viewCountText?.let { TopResultFact(R.drawable.trending_up, it) },
+                formatViewCountText(item.viewCountText)?.let { TopResultFact(R.drawable.trending_up, it) },
             )
         }
 
