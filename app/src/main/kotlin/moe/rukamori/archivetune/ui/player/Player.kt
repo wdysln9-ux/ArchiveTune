@@ -442,6 +442,13 @@ fun BottomSheetPlayer(
     val playbackState by playerConnection.playbackState.collectAsState()
     val isPlaying by playerConnection.isPlaying.collectAsState()
     val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
+    // Automatically open the animated player sheet for items that use the in-player video surface.
+    // Keying by media ID ensures this runs once per newly selected video, not whenever the sheet recomposes.
+    LaunchedEffect(mediaMetadata?.id, mediaMetadata?.isMusicVideo) {
+        if (mediaMetadata?.isMusicVideo == true && !state.isExpandedOrExpanding) {
+            state.expandSoft()
+        }
+    }
     val currentSong by playerConnection.currentSong.collectAsState(initial = null)
     val currentSongLiked = currentSong?.song?.liked == true
     val queueTitle by playerConnection.queueTitle.collectAsState()
