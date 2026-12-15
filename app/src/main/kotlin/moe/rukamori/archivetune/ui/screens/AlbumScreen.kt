@@ -61,7 +61,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
@@ -242,7 +245,12 @@ fun AlbumScreen(
                             buildAnnotatedString {
                                 albumWithSongs.artists.fastForEachIndexed { index, artist ->
                                     withLink(
-                                        LinkAnnotation.Clickable(artist.id) {
+                                        LinkAnnotation.Clickable(
+                                            artist.id,
+                                            styles = TextLinkStyles(
+                                                style = SpanStyle(textDecoration = TextDecoration.None),
+                                            ),
+                                        ) {
                                             navController.navigateToArtist(artist.id)
                                         },
                                     ) {
