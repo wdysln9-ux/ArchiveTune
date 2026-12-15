@@ -104,6 +104,7 @@ import moe.rukamori.archivetune.ui.component.MenuRowTone
 import moe.rukamori.archivetune.ui.component.MenuSection
 import moe.rukamori.archivetune.ui.component.MenuSheetLayout
 import moe.rukamori.archivetune.ui.component.downloadAction
+import moe.rukamori.archivetune.ui.component.formatViewCountText
 import moe.rukamori.archivetune.ui.component.menuEntrance
 import moe.rukamori.archivetune.ui.component.rememberControlledSliderState
 import moe.rukamori.archivetune.ui.component.toMenuAction
@@ -123,7 +124,6 @@ import moe.rukamori.archivetune.utils.rememberPreference
 import moe.rukamori.archivetune.utils.serializeSpeedDialPins
 import moe.rukamori.archivetune.utils.shareLocalAudio
 import moe.rukamori.archivetune.utils.toggleSpeedDialPin
-import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.log2
 import kotlin.math.pow
@@ -362,7 +362,7 @@ fun PlayerMenu(
                 append(mediaMetadata.artists.joinToString(separator = ", ") { it.name })
                 songViewCount?.takeIf { it >= 0L }?.let { count ->
                     if (isNotEmpty()) append(" · ")
-                    append(formatCompactViewCount(count))
+                    append(formatViewCountText(count.toString()))
                 }
             }
         }
@@ -1103,22 +1103,6 @@ fun TempoPitchDialog(onDismiss: () -> Unit) {
             }
         },
     )
-}
-
-private fun formatCompactViewCount(count: Long): String {
-    val (divisor, suffix) =
-        when {
-            count >= 1_000_000_000L -> 1_000_000_000.0 to "M"
-            count >= 1_000_000L -> 1_000_000.0 to "jt"
-            count >= 1_000L -> 1_000.0 to "rb"
-            else -> return count.toString()
-        }
-    val value = count / divisor
-    val rounded = kotlin.math.round(value * 10.0) / 10.0
-    val number =
-        if (rounded % 1.0 == 0.0) rounded.toLong().toString()
-        else String.format(Locale.US, "%.1f", rounded)
-    return number + suffix
 }
 
 private enum class PitchMode {
