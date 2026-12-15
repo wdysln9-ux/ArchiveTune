@@ -212,11 +212,7 @@ internal fun MusicVideoArtwork(
     var loading by remember(videoId, selectedHeight) { mutableStateOf(true) }
     var controlsVisible by remember(videoId) { mutableStateOf(false) }
     // Keep the video/poster choice globally across player styles, tracks, and app restarts.
-    var showPoster by remember(context, preferences) {
-        mutableStateOf(preferences.getBoolean("show_poster", false))
-    }
     var qualityMenuExpanded by remember { mutableStateOf(false) }
-    var fullscreen by androidx.compose.runtime.saveable.rememberSaveable(videoId) { mutableStateOf(false) }
     var resolvedHeights by remember(videoId) { mutableStateOf(listOf(360, 480, 720, 1080)) }
     var videoAspectRatio by remember(videoId) { mutableStateOf(16f / 9f) }
     var resumeAudioAfterVideoBuffer by remember(videoId) { mutableStateOf(false) }
@@ -309,8 +305,8 @@ internal fun MusicVideoArtwork(
         onDispose { videoPlayer.removeListener(listener) }
     }
 
-    LaunchedEffect(isPlaying, showPoster, stream) {
-        videoPlayer.playWhenReady = isPlaying && stream != null && !showPoster
+    LaunchedEffect(isPlaying, stream) {
+        videoPlayer.playWhenReady = isPlaying && stream != null
     }
 
     LaunchedEffect(stream, isPlaying) {
@@ -339,33 +335,11 @@ internal fun MusicVideoArtwork(
         }
     }
 
-    LaunchedEffect(fullscreen) {
-        val activity = context.findActivity()
-        if (fullscreen) {
-            activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
-        } else {
-            activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-        }
-    }
-
-    // Do not reset orientation from a context-keyed effect: configuration changes during
-    // rotation can dispose it and immediately force the activity back to portrait.
-    DisposableEffect(videoId) {
-        onDispose {
-            context.findActivity()?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-        }
-    }
-
     @Composable
-    fun VideoSurface(isFullscreen: Boolean) {
+    fun VideoSurface() {
         Box(
             modifier = Modifier.fillMaxSize().background(Color.Black),
         ) {
-            if (showPoster) {
-                Box(Modifier.fillMaxSize()) {
-                    if (poster != null) poster() else fallback()
-                }
-            } else {
             AndroidView(
                     factory = { viewContext ->
                         PlayerView(viewContext).apply {
@@ -386,7 +360,7 @@ internal fun MusicVideoArtwork(
                     modifier = Modifier.fillMaxSize(),
                 )
             }
-            if (!showPoster && loading) {
+            if (loading) {
                 // Keep the video thumbnail visible while the stream is being resolved and prepared.
                 AsyncImage(
                     model = "https://i.ytimg.com/vi/$videoId/hqdefault.jpg",
@@ -395,7 +369,7 @@ internal fun MusicVideoArtwork(
                     modifier = Modifier.fillMaxSize(),
                 )
                 Text("Memuat video…", color = Color.White, modifier = Modifier.align(Alignment.Center))
-            } else if (!showPoster && error) {
+            } else if (error) {
                 Surface(
                     color = Color(0xCC171717),
                     shape = RoundedCornerShape(12.dp),
@@ -404,20 +378,7 @@ internal fun MusicVideoArtwork(
                     Text("Video tidak dapat dimuat", color = Color.White, modifier = Modifier.padding(12.dp))
                 }
             }
-            // One-tap switch is always available, including in fullscreen.
-            Box(
-                modifier = Modifier.align(Alignment.TopEnd).padding(10.dp)
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(Color(0xCC171717))
-                    .clickable {
-                        showPoster = !showPoster
-                        preferences.edit().putBoolean("show_poster", showPoster).apply()
-                    }
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
-            ) {
-                Text(if (showPoster) "Video" else "Poster", color = Color.White)
-            }
-            if (controlsVisible && !loading && !error && !showPoster) {
+            if (controlsVisible && !loading && !error) {
                 Row(
                     modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp),
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -444,13 +405,7 @@ internal fun MusicVideoArtwork(
                             }
                         }
                     }
-                    IconButton(onClick = { fullscreen = !fullscreen }) {
-                        Icon(
-                            if (isFullscreen) Icons.Default.FullscreenExit else Icons.Default.Fullscreen,
-                            contentDescription = if (isFullscreen) "Keluar layar penuh" else "Layar penuh",
-                            tint = Color.White,
-                        )
-                    }
+
                 }
             }
         }
@@ -459,32 +414,8 @@ internal fun MusicVideoArtwork(
     Box(modifier = modifier.background(Color.Black)) {
         if (error && !loading) {
             fallback()
-        } else if (!fullscreen) {
-            VideoSurface(isFullscreen = false)
-        }
-    }
-
-    if (fullscreen) {
-        Dialog(
-            onDismissRequest = { fullscreen = false },
-            properties = DialogProperties(usePlatformDefaultWidth = false),
-        ) {
-            val dialogView = LocalView.current
-            val dialogWindow = (dialogView.parent as? DialogWindowProvider)?.window
-            DisposableEffect(dialogWindow) {
-                val controller = dialogWindow?.let {
-                    WindowCompat.getInsetsController(it, it.decorView)
-                }
-                controller?.systemBarsBehavior =
-                    androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-                controller?.hide(WindowInsetsCompat.Type.systemBars())
-                onDispose {
-                    controller?.show(WindowInsetsCompat.Type.systemBars())
-                }
-            }
-            Box(Modifier.fillMaxSize().background(Color.Black)) {
-                VideoSurface(isFullscreen = true)
-            }
+        } else {
+            VideoSurface()
         }
     }
 }
