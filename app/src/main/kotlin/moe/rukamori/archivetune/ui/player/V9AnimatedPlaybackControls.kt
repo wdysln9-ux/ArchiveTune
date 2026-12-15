@@ -81,7 +81,7 @@ fun V9AnimatedPlaybackControls(
     iconSize: Dp = 32.dp,
 ) {
     val isPlaying = isPlayingProvider()
-    val isVideoBuffering = MusicVideoPlayerSession.isBuffering
+    val isVideoBuffering = isMusicVideoBuffering
     var lastClicked by remember { mutableStateOf<V9PlaybackButtonType?>(null) }
     var clickTrigger by remember { mutableStateOf(0) }
     val latestIsPlayingProvider by rememberUpdatedState(newValue = isPlayingProvider)
