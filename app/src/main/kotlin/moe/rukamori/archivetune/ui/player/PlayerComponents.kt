@@ -3343,8 +3343,6 @@ private fun V9PortraitContent(
                 containerColor = textButtonColor.copy(alpha = 0.16f),
                 iconColor = textBackgroundColor,
                 onCollapseClick = onCollapseClick,
-                onLyricsClick = onLyricsClick,
-                lyricsActive = showInlineLyrics,
                 onQueueClick = onQueueClick,
                 onMenuClick = onMenuClick,
             )
@@ -3435,6 +3433,15 @@ private fun V9PortraitContent(
                         modifier = Modifier.size(32.dp)
                     )
                 }
+                V9HeaderButton(
+                    iconRes = R.drawable.lyrics,
+                    contentDescription = stringResource(R.string.lyrics),
+                    containerColor = textButtonColor.copy(alpha = 0.16f),
+                    iconColor = textBackgroundColor,
+                    shape = RoundedCornerShape(22.dp),
+                    onClick = onLyricsClick,
+                    selected = showInlineLyrics,
+                )
             }
 
             Spacer(Modifier.height(headerGap))
@@ -3619,8 +3626,6 @@ private fun V9LandscapeContent(
                     containerColor = textButtonColor.copy(alpha = 0.16f),
                     iconColor = textBackgroundColor,
                     onCollapseClick = onCollapseClick,
-                    onLyricsClick = onLyricsClick,
-                    lyricsActive = showInlineLyrics,
                     onQueueClick = onQueueClick,
                     onMenuClick = onMenuClick,
                     )
@@ -3678,8 +3683,6 @@ private fun V9Header(
     containerColor: Color,
     iconColor: Color,
     onCollapseClick: () -> Unit,
-    onLyricsClick: () -> Unit,
-    lyricsActive: Boolean,
     onQueueClick: () -> Unit,
     onMenuClick: () -> Unit,
 ) {
@@ -3715,15 +3718,6 @@ private fun V9Header(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             V9HeaderButton(
-                iconRes = R.drawable.lyrics,
-                contentDescription = stringResource(R.string.lyrics),
-                containerColor = containerColor,
-                iconColor = iconColor,
-                shape = RoundedCornerShape(22.dp),
-                onClick = onLyricsClick,
-                selected = lyricsActive,
-            )
-            V9HeaderButton(
                 iconRes = R.drawable.queue_music,
                 contentDescription = stringResource(R.string.queue),
                 containerColor = containerColor,
@@ -3749,10 +3743,7 @@ private fun V10Header(
     containerColor: Color,
     iconColor: Color,
     onCollapseClick: () -> Unit,
-    onLyricsClick: () -> Unit,
-    onLyricsLongClick: () -> Unit,
     onQueueClick: () -> Unit,
-    lyricsActive: Boolean,
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -3792,16 +3783,6 @@ private fun V10Header(
                 iconColor = iconColor,
                 shape = RoundedCornerShape(22.dp),
                 onClick = onQueueClick,
-            )
-            V9HeaderButton(
-                iconRes = R.drawable.lyrics,
-                contentDescription = stringResource(R.string.lyrics),
-                containerColor = containerColor,
-                iconColor = iconColor,
-                shape = RoundedCornerShape(22.dp),
-                onClick = onLyricsClick,
-                onLongClick = onLyricsLongClick,
-                selected = lyricsActive,
             )
         }
     }
@@ -4792,10 +4773,7 @@ fun V10PlayerContent(
                         containerColor = accent.copy(alpha = 0.16f),
                         iconColor = accent,
                         onCollapseClick = onCollapseClick,
-                        onLyricsClick = onLyricsClick,
-                        onLyricsLongClick = onLyricsLongClick,
                         onQueueClick = onQueueClick,
-                        lyricsActive = showInlineLyrics,
                     )
                     PlayerTitleText(
                         title = mediaMetadata.title,
@@ -4828,6 +4806,15 @@ fun V10PlayerContent(
                             field = field,
                             iconResId = if (liked) R.drawable.favorite else R.drawable.favorite_border,
                             contentDescription = stringResource(if (liked) R.string.action_remove_like else R.string.action_like),
+                        )
+                        V10ToggleButton(
+                            checked = showInlineLyrics,
+                            onClick = onLyricsClick,
+                            onLongClick = onLyricsLongClick,
+                            accent = accent,
+                            field = field,
+                            iconResId = R.drawable.lyrics,
+                            contentDescription = stringResource(R.string.lyrics),
                         )
                         V10ToggleButton(
                             checked = false,
@@ -5043,6 +5030,20 @@ fun V10PlayerContent(
                     style = MaterialTheme.typography.labelLarge.copy(letterSpacing = 2.sp),
                     color = accent.copy(alpha = 0.8f),
                     modifier = Modifier,
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp, start = 20.dp),
+                horizontalArrangement = Arrangement.Start,
+            ) {
+                V10ToggleButton(
+                    checked = showInlineLyrics,
+                    onClick = onLyricsClick,
+                    onLongClick = onLyricsLongClick,
+                    accent = accent,
+                    field = field,
+                    iconResId = R.drawable.lyrics,
+                    contentDescription = stringResource(R.string.lyrics),
                 )
             }
         }
@@ -5438,6 +5439,7 @@ private fun V10ToggleButton(
     field: Color,
     iconResId: Int,
     contentDescription: String?,
+    onLongClick: (() -> Unit)? = null,
 ) {
     val containerColor by animateColorAsState(
         targetValue = if (checked) accent else accent.copy(alpha = 0.08f),
@@ -5450,7 +5452,10 @@ private fun V10ToggleButton(
             .size(48.dp)
             .clip(CircleShape)
             .background(containerColor)
-            .clickable(onClick = onClick),
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = onLongClick,
+            ),
         contentAlignment = Alignment.Center,
     ) {
         CompositionLocalProvider(LocalContentColor provides contentColor) {
