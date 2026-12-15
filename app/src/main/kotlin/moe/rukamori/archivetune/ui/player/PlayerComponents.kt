@@ -2663,7 +2663,7 @@ private fun V8Artwork(
         modifier =
             Modifier
                 .then(
-                    if (isMusicVideo) Modifier.width(size * (16f / 9f)).height(size)
+                    if (isMusicVideo) Modifier.requiredWidth(size * (16f / 9f)).height(size)
                     else Modifier.size(size)
                 )
                 .clip(if (isMusicVideo) RectangleShape else RoundedCornerShape(8.dp))
