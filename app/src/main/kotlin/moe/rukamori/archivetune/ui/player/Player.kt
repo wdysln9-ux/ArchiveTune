@@ -2079,6 +2079,7 @@ fun BottomSheetPlayer(
                 peekHeight = dynamicQueuePeekHeight,
                 onExpandQueue = openQueue,
                 onShowLyrics = { isLyricsScreenVisible = true },
+                onShowLyricsLongClick = showLyricsMenu,
                 TextBackgroundColor = TextBackgroundColor,
                 textButtonColor = textButtonColor,
                 iconButtonColor = iconButtonColor,
