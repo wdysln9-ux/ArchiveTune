@@ -49,6 +49,7 @@ data class MediaMetadata(
         val id: String?,
         val name: String,
         val thumbnailUrl: String? = null,
+        val viewCountText: String? = null,
     ) : Serializable {
         companion object {
             private const val serialVersionUID = 1L
@@ -165,6 +166,7 @@ fun SongItem.toMediaMetadata() =
                     id = it.id,
                     name = it.name,
                     thumbnailUrl = null,
+                    viewCountText = viewCountText,
                 )
             },
         duration = duration ?: -1,
