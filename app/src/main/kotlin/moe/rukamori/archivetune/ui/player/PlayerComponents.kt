@@ -2434,6 +2434,10 @@ private fun V8PortraitContent(
 
             V8Artwork(
                 artworkUrl = artworkUrl,
+                videoId = mediaMetadata.id,
+                isMusicVideo = mediaMetadata.isMusicVideo,
+                audioPlayer = playerConnection.player,
+                positionMs = sliderPosition ?: position,
                 canvasSource = canvasSource,
                 canvasPrimaryUrl = canvasPrimaryUrl,
                 canvasFallbackUrl = canvasFallbackUrl,
@@ -2550,6 +2554,10 @@ private fun V8LandscapeContent(
         ) {
             V8Artwork(
                 artworkUrl = artworkUrl,
+                videoId = mediaMetadata.id,
+                isMusicVideo = mediaMetadata.isMusicVideo,
+                audioPlayer = playerConnection.player,
+                positionMs = sliderPosition ?: position,
                 canvasSource = canvasSource,
                 canvasPrimaryUrl = canvasPrimaryUrl,
                 canvasFallbackUrl = canvasFallbackUrl,
@@ -2662,6 +2670,10 @@ private fun V8Header(
 @Composable
 private fun V8Artwork(
     artworkUrl: String?,
+    videoId: String,
+    isMusicVideo: Boolean,
+    audioPlayer: androidx.media3.common.Player,
+    positionMs: Long,
     canvasSource: CanvasSource?,
     canvasPrimaryUrl: String?,
     canvasFallbackUrl: String?,
@@ -2683,7 +2695,23 @@ private fun V8Artwork(
             modifier = Modifier.fillMaxSize(),
         )
 
-        if (!canvasPrimaryUrl.isNullOrBlank() || !canvasFallbackUrl.isNullOrBlank()) {
+        if (isMusicVideo) {
+            MusicVideoArtwork(
+                videoId = videoId,
+                isPlaying = isPlaying,
+                audioPlayer = audioPlayer,
+                positionMs = positionMs,
+                modifier = Modifier.fillMaxSize(),
+                fallback = {
+                    AsyncImage(
+                        model = artworkRequest,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                },
+            )
+        } else if (!canvasPrimaryUrl.isNullOrBlank() || !canvasFallbackUrl.isNullOrBlank()) {
             CanvasArtworkPlayer(
                 source = canvasSource,
                 primaryUrl = canvasPrimaryUrl,
