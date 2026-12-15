@@ -3130,6 +3130,7 @@ fun V9PlayerContent(
     onCollapseClick: () -> Unit,
     onQueueClick: () -> Unit,
     onLyricsClick: () -> Unit,
+    showInlineLyrics: Boolean,
     onSliderValueChange: (Long) -> Unit,
     onSliderValueChangeFinished: () -> Unit,
     modifier: Modifier = Modifier,
@@ -3215,6 +3216,7 @@ fun V9PlayerContent(
             onCollapseClick = onCollapseClick,
             onQueueClick = onQueueClick,
             onLyricsClick = onLyricsClick,
+            showInlineLyrics = showInlineLyrics,
             onMenuClick = onMenuClick,
             onTitleClick = onTitleClick,
             onArtistClick = onArtistClick,
@@ -3299,6 +3301,7 @@ private fun V9PortraitContent(
     onCollapseClick: () -> Unit,
     onQueueClick: () -> Unit,
     onLyricsClick: () -> Unit,
+    showInlineLyrics: Boolean,
     onMenuClick: () -> Unit,
     onPreviousClick: () -> Unit,
     onPlayPauseClick: () -> Unit,
@@ -3340,6 +3343,7 @@ private fun V9PortraitContent(
                 iconColor = textBackgroundColor,
                 onCollapseClick = onCollapseClick,
                 onLyricsClick = onLyricsClick,
+                lyricsActive = showInlineLyrics,
                 onQueueClick = onQueueClick,
                 onMenuClick = onMenuClick,
             )
@@ -3540,6 +3544,7 @@ private fun V9LandscapeContent(
     onCollapseClick: () -> Unit,
     onQueueClick: () -> Unit,
     onLyricsClick: () -> Unit,
+    showInlineLyrics: Boolean,
     onPreviousClick: () -> Unit,
     onPlayPauseClick: () -> Unit,
     onNextClick: () -> Unit,
@@ -3637,6 +3642,7 @@ private fun V9LandscapeContent(
                     onShuffleClick = onShuffleClick,
                     onRepeatClick = onRepeatClick,
                     onLyricsClick = onLyricsClick,
+                    lyricsActive = showInlineLyrics,
                     activeColor = textBackgroundColor,
                     inactiveColor = textBackgroundColor.copy(alpha = 0.24f),
                     textColor = textBackgroundColor,
@@ -3671,6 +3677,7 @@ private fun V9Header(
     iconColor: Color,
     onCollapseClick: () -> Unit,
     onLyricsClick: () -> Unit,
+    lyricsActive: Boolean,
     onQueueClick: () -> Unit,
     onMenuClick: () -> Unit,
 ) {
@@ -3734,6 +3741,7 @@ private fun V10Header(
     onLyricsClick: () -> Unit,
     onLyricsLongClick: () -> Unit,
     onQueueClick: () -> Unit,
+    lyricsActive: Boolean,
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -3782,6 +3790,7 @@ private fun V10Header(
                 shape = RoundedCornerShape(22.dp),
                 onClick = onLyricsClick,
                 onLongClick = onLyricsLongClick,
+                selected = lyricsActive,
             )
         }
     }
@@ -3796,12 +3805,14 @@ private fun V9HeaderButton(
     shape: androidx.compose.ui.graphics.Shape,
     onClick: () -> Unit,
     onLongClick: (() -> Unit)? = null,
+    selected: Boolean = false,
 ) {
+    val buttonContainerColor = if (selected) iconColor.copy(alpha = 0.22f) else containerColor
     if (onLongClick == null) {
         Surface(
             onClick = onClick,
             shape = shape,
-            color = containerColor,
+            color = buttonContainerColor,
             modifier = Modifier.size(56.dp),
         ) {
             Box(
@@ -3822,7 +3833,7 @@ private fun V9HeaderButton(
                 Modifier
                     .size(56.dp)
                     .clip(shape)
-                    .background(containerColor)
+                    .background(buttonContainerColor)
                     .combinedClickable(
                         onClick = onClick,
                         onLongClick = onLongClick,
@@ -4043,6 +4054,7 @@ private fun V9BottomToggleRow(
     onShuffleClick: () -> Unit,
     onRepeatClick: () -> Unit,
     onLyricsClick: () -> Unit,
+    lyricsActive: Boolean,
     activeColor: Color,
     inactiveColor: Color,
     textColor: Color,
@@ -4099,7 +4111,7 @@ private fun V9BottomToggleRow(
 
             ToggleSegmentButton(
                 modifier = commonModifier,
-                active = false,
+                active = lyricsActive,
                 activeColor = activeColor,
                 activeCornerRadius = 60.dp,
                 activeContentColor = MaterialTheme.colorScheme.onPrimary,
@@ -4772,6 +4784,7 @@ fun V10PlayerContent(
                         onLyricsClick = onLyricsClick,
                         onLyricsLongClick = onLyricsLongClick,
                         onQueueClick = onQueueClick,
+                        lyricsActive = showInlineLyrics,
                     )
                     PlayerTitleText(
                         title = mediaMetadata.title,
