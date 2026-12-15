@@ -77,6 +77,7 @@ import moe.rukamori.archivetune.innertube.models.PodcastItem
 import moe.rukamori.archivetune.innertube.models.SongItem
 import moe.rukamori.archivetune.innertube.models.YTItem
 import moe.rukamori.archivetune.ui.component.ItemThumbnail
+import moe.rukamori.archivetune.ui.component.formatViewCountText
 import moe.rukamori.archivetune.ui.menu.YouTubeAlbumMenu
 import moe.rukamori.archivetune.ui.menu.YouTubeArtistMenu
 import moe.rukamori.archivetune.ui.menu.YouTubePlaylistMenu
@@ -277,7 +278,7 @@ internal fun searchResultSubtitle(item: YTItem): String? =
             joinByBullet(
                 item.artists.joinToString { it.name },
                 makeTimeString(item.duration?.times(1000L)),
-                item.viewCountText,
+                formatViewCountText(item.viewCountText),
             )
         is AlbumItem -> joinByBullet(item.artists?.joinToString { it.name }, item.year?.toString())
         is ArtistItem -> null
