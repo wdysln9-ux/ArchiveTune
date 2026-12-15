@@ -46,6 +46,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -3362,10 +3363,13 @@ private fun V9PortraitContent(
                     placeholderColor = textBackgroundColor.copy(alpha = 0.08f),
                     videoAspectRatio = videoAspectRatio,
                     onAspectRatioChanged = { videoAspectRatio = it },
-                    modifier = Modifier.aspectRatio(
-                    if (isMusicVideo) videoAspectRatio else 1f,
-                    matchHeightConstraintsFirst = true,
-                )
+                    // Music videos bleed through the content's horizontal inset so the
+                    // video reaches both physical screen edges. Artwork keeps its normal size.
+                    modifier = if (isMusicVideo) {
+                        Modifier.requiredWidth(maxWidth).aspectRatio(videoAspectRatio)
+                    } else {
+                        Modifier.aspectRatio(1f, matchHeightConstraintsFirst = true)
+                    },
                 )
             }
 
@@ -5219,7 +5223,7 @@ private fun EditorialDieCutArt(
     }
 
     val artScale by animateFloatAsState(
-        targetValue = if (isPlaying) 1f else 0.94f,
+        targetValue = if (isMusicVideo || isPlaying) 1f else 0.94f,
         animationSpec = spring(
             dampingRatio = Spring.DampingRatioMediumBouncy,
             stiffness = Spring.StiffnessLow
@@ -5233,7 +5237,8 @@ private fun EditorialDieCutArt(
     ) {
         if (maxWidth < 50.dp || maxHeight < 50.dp) return@BoxWithConstraints
         var videoAspectRatio by remember(mediaMetadataId) { mutableStateOf(16f / 9f) }
-        val artSize = minOf(maxWidth, maxHeight) * 0.95f
+        // Video uses the full available width; static artwork keeps its die-cut inset.
+        val artSize = if (isMusicVideo) maxWidth else minOf(maxWidth, maxHeight) * 0.95f
 
         val view = androidx.compose.ui.platform.LocalView.current
         val (enableHapticFeedback) = rememberPreference(moe.rukamori.archivetune.constants.EnableHapticFeedbackKey, true)
