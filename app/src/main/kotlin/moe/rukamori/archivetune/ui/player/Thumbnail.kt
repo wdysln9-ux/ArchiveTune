@@ -379,7 +379,7 @@ fun Thumbnail(
                                 Modifier
                                     .width(horizontalLazyGridItemWidth)
                                     .fillMaxSize()
-                                    .padding(horizontal = PlayerHorizontalPadding)
+                                    .then(if (item.metadata?.isMusicVideo == true && shouldUseCanvas) Modifier else Modifier.padding(horizontal = PlayerHorizontalPadding))
                                     .pointerInput(Unit) {
                                         detectTapGestures(
                                             onDoubleTap = { offset ->
@@ -425,11 +425,18 @@ fun Thumbnail(
                                     },
                             contentAlignment = Alignment.Center,
                         ) {
+                            val showEdgeToEdgeVideo = shouldUseCanvas && item.metadata?.isMusicVideo == true
                             Box(
                                 modifier =
                                     Modifier
-                                        .size(artworkSize)
-                                        .clip(RoundedCornerShape(thumbnailCornerRadius.dp)),
+                                        .then(
+                                            if (showEdgeToEdgeVideo) {
+                                                Modifier.fillMaxWidth().aspectRatio(16f / 9f)
+                                            } else {
+                                                Modifier.size(artworkSize)
+                                            },
+                                        )
+                                        .clip(if (showEdgeToEdgeVideo) androidx.compose.ui.graphics.RectangleShape else RoundedCornerShape(thumbnailCornerRadius.dp)),
                             ) {
                                 if (hidePlayerThumbnail) {
                                     // Show app logo when thumbnail is hidden
