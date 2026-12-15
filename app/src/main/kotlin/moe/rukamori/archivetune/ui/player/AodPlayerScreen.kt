@@ -469,7 +469,7 @@ fun AodPlayerScreen(
         }
     val artistText =
         remember(mediaMetadata.artists) {
-            mediaMetadata.artists.joinToString { it.name }
+            artistNamesWithViews(mediaMetadata.artists)
         }
     val contentAlignment = contentPosition.toBoxAlignment()
     val textHorizontalAlignment = textAlignment.toHorizontalAlignment()
