@@ -194,7 +194,7 @@ internal fun MusicVideoArtwork(
     modifier: Modifier = Modifier,
     clipShape: Shape = RectangleShape,
     onAspectRatioChanged: (Float) -> Unit = {},
-    poster: @Composable () -> Unit,
+    poster: (@Composable () -> Unit)? = null,
     fallback: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
@@ -359,7 +359,9 @@ internal fun MusicVideoArtwork(
             modifier = Modifier.fillMaxSize().background(Color.Black),
         ) {
             if (showPoster) {
-                Box(Modifier.fillMaxSize()) { poster() }
+                Box(Modifier.fillMaxSize()) {
+                    if (poster != null) poster() else fallback()
+                }
             } else {
             AndroidView(
                     factory = { viewContext ->
