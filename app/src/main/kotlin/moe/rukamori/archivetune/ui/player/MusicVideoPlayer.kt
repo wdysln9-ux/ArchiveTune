@@ -389,7 +389,7 @@ internal fun MusicVideoArtwork(
             }
             if (controlsVisible && !loading && !error) {
                 Row(
-                    modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp),
+                    modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
