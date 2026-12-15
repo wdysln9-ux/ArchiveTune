@@ -317,7 +317,7 @@ fun RowScope.MiniPlayerInfo(
             label = "artist",
         ) { artists ->
             Text(
-                text = artists.joinToString { it.name },
+                text = artistNamesWithViews(artists),
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.secondary,
                 maxLines = 1,
