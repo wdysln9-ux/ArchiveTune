@@ -273,6 +273,8 @@ fun V11PlayerContent(
             canvasSource = canvasSource,
             canvasPrimaryUrl = canvasPrimaryUrl,
             canvasFallbackUrl = canvasFallbackUrl,
+            audioPlayer = playerConnection.player,
+            positionMs = sliderPosition ?: position,
             isPlaying = isPlaying,
             canSkipPrevious = canSkipPrevious,
             canSkipNext = canSkipNext,
@@ -499,6 +501,8 @@ private fun V11ArtworkStage(
     canvasSource: CanvasSource?,
     canvasPrimaryUrl: String?,
     canvasFallbackUrl: String?,
+    audioPlayer: androidx.media3.common.Player,
+    positionMs: Long,
     isPlaying: Boolean,
     canSkipPrevious: Boolean,
     canSkipNext: Boolean,
@@ -688,7 +692,23 @@ private fun V11ArtworkStage(
                                 scaleY = 1.12f
                             },
                 )
-                if (shown.key.id == frame.key.id && (!canvasPrimaryUrl.isNullOrBlank() || !canvasFallbackUrl.isNullOrBlank())) {
+                if (shown.key.id == frame.key.id && shown.metadata.isMusicVideo) {
+                    MusicVideoArtwork(
+                        videoId = shown.metadata.id,
+                        isPlaying = isPlaying,
+                        audioPlayer = audioPlayer,
+                        positionMs = positionMs,
+                        modifier = Modifier.fillMaxSize(),
+                        fallback = {
+                            AsyncImage(
+                                model = rememberOfflineArtworkImageRequest(shown.artworkUrl),
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        },
+                    )
+                } else if (shown.key.id == frame.key.id && (!canvasPrimaryUrl.isNullOrBlank() || !canvasFallbackUrl.isNullOrBlank())) {
                     CanvasArtworkPlayer(
                         source = canvasSource,
                         primaryUrl = canvasPrimaryUrl,
