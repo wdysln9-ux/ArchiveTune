@@ -197,13 +197,13 @@ fun formatViewCountText(value: String?): String? {
 
     fun compact(amount: Double): String {
         val rounded = (amount * 10.0).roundToInt() / 10.0
-        return if (rounded % 1.0 == 0.0) rounded.toLong().toString() else "%.1f".format(java.util.Locale.US, rounded)
+        return if (rounded % 1.0 == 0.0) rounded.toLong().toString() else "%.1f".format(java.util.Locale.US, rounded).replace('.', ',')
     }
 
     return when {
-        count >= 1_000_000.0 -> "${compact(count / 1_000_000.0)} jt"
-        count >= 100_000.0 -> "${(count / 1_000.0).toLong()} rb"
-        count >= 1_000.0 -> "${compact(count / 1_000.0)} rb"
+        count >= 1_000_000.0 -> "${compact(count / 1_000_000.0)}M"
+        count >= 100_000.0 -> "${(count / 1_000.0).toLong()}K"
+        count >= 1_000.0 -> "${compact(count / 1_000.0)}K"
         else -> count.toLong().toString()
     }
 }
