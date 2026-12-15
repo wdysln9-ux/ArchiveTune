@@ -194,6 +194,7 @@ internal fun MusicVideoArtwork(
     modifier: Modifier = Modifier,
     clipShape: Shape = RectangleShape,
     onAspectRatioChanged: (Float) -> Unit = {},
+    poster: @Composable () -> Unit,
     fallback: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
@@ -210,6 +211,7 @@ internal fun MusicVideoArtwork(
     var error by remember(videoId, selectedHeight) { mutableStateOf(false) }
     var loading by remember(videoId, selectedHeight) { mutableStateOf(true) }
     var controlsVisible by remember(videoId) { mutableStateOf(false) }
+    var showPoster by remember(videoId) { mutableStateOf(false) }
     var qualityMenuExpanded by remember { mutableStateOf(false) }
     var fullscreen by androidx.compose.runtime.saveable.rememberSaveable(videoId) { mutableStateOf(false) }
     var resolvedHeights by remember(videoId) { mutableStateOf(listOf(360, 480, 720, 1080)) }
@@ -304,8 +306,8 @@ internal fun MusicVideoArtwork(
         onDispose { videoPlayer.removeListener(listener) }
     }
 
-    LaunchedEffect(isPlaying) {
-        videoPlayer.playWhenReady = isPlaying && stream != null
+    LaunchedEffect(isPlaying, showPoster, stream) {
+        videoPlayer.playWhenReady = isPlaying && stream != null && !showPoster
     }
 
     LaunchedEffect(stream, isPlaying) {
@@ -356,6 +358,9 @@ internal fun MusicVideoArtwork(
         Box(
             modifier = Modifier.fillMaxSize().background(Color.Black),
         ) {
+            if (showPoster) {
+                Box(Modifier.fillMaxSize()) { poster() }
+            } else {
             AndroidView(
                     factory = { viewContext ->
                         PlayerView(viewContext).apply {
@@ -375,7 +380,8 @@ internal fun MusicVideoArtwork(
                     },
                     modifier = Modifier.fillMaxSize(),
                 )
-            if (loading) {
+            }
+            if (!showPoster && loading) {
                 // Keep the video thumbnail visible while the stream is being resolved and prepared.
                 AsyncImage(
                     model = "https://i.ytimg.com/vi/$videoId/hqdefault.jpg",
@@ -384,7 +390,7 @@ internal fun MusicVideoArtwork(
                     modifier = Modifier.fillMaxSize(),
                 )
                 Text("Memuat video…", color = Color.White, modifier = Modifier.align(Alignment.Center))
-            } else if (error) {
+            } else if (!showPoster && error) {
                 Surface(
                     color = Color(0xCC171717),
                     shape = RoundedCornerShape(12.dp),
@@ -393,7 +399,17 @@ internal fun MusicVideoArtwork(
                     Text("Video tidak dapat dimuat", color = Color.White, modifier = Modifier.padding(12.dp))
                 }
             }
-            if (controlsVisible && !loading && !error) {
+            // One-tap switch is always available, including in fullscreen.
+            Box(
+                modifier = Modifier.align(Alignment.TopEnd).padding(10.dp)
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(Color(0xCC171717))
+                    .clickable { showPoster = !showPoster }
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+            ) {
+                Text(if (showPoster) "Video" else "Poster", color = Color.White)
+            }
+            if (controlsVisible && !loading && !error && !showPoster) {
                 Row(
                     modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp),
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
