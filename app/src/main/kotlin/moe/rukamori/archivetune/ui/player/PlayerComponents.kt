@@ -5274,7 +5274,15 @@ private fun EditorialDieCutArt(
 
         Box(
             modifier = Modifier
-                .then(if (isMusicVideo) Modifier.width(artSize).aspectRatio(videoAspectRatio) else Modifier.size(artSize))
+                .then(
+                    if (isMusicVideo) {
+                        // Editorial's content column has 20dp side insets. Extend the
+                        // video surface beyond both insets so it reaches the display edges.
+                        Modifier.requiredWidth(maxWidth + 40.dp).aspectRatio(videoAspectRatio)
+                    } else {
+                        Modifier.size(artSize)
+                    }
+                )
                 .graphicsLayer {
                     scaleX = artScale
                     scaleY = artScale
