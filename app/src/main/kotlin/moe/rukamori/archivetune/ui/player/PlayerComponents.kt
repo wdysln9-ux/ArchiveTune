@@ -3865,6 +3865,18 @@ private fun V9Artwork(
             positionMs = positionMs,
             modifier = modifier.then(baseModifier),
             onAspectRatioChanged = onAspectRatioChanged,
+            poster = {
+                Box(
+                    modifier = Modifier.fillMaxSize().background(placeholderColor),
+                ) {
+                    AsyncImage(
+                        model = artworkRequest,
+                        contentDescription = "Poster lagu",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+            },
             fallback = {
                 Box(
                     modifier = Modifier
@@ -5268,6 +5280,25 @@ private fun EditorialDieCutArt(
                     modifier = Modifier.fillMaxSize(),
                     clipShape = if (isMusicVideo) RectangleShape else dieCutShape,
                     onAspectRatioChanged = { videoAspectRatio = it },
+                    poster = {
+                        if (artworkUrl != null) {
+                            AsyncImage(
+                                model = artworkUrl,
+                                contentDescription = "Poster lagu",
+                                modifier = Modifier.fillMaxSize(),
+                                contentScale = ContentScale.Crop,
+                            )
+                        } else {
+                            Box(Modifier.fillMaxSize().background(field), contentAlignment = Alignment.Center) {
+                                Icon(
+                                    painter = painterResource(R.drawable.music_note),
+                                    contentDescription = "Poster lagu",
+                                    tint = accent,
+                                    modifier = Modifier.size(artSize * 0.3f),
+                                )
+                            }
+                        }
+                    },
                     fallback = {
                         if (artworkUrl != null) {
                             AsyncImage(
