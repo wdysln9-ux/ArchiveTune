@@ -156,8 +156,8 @@ import kotlin.math.roundToInt
 
 
 /**
- * Converts YouTube's localized view-count label to the compact Indonesian format
- * used by media cards (for example, 11.4 rb, 210 rb, or 1.5 jt).
+ * Converts YouTube's localized view-count label to the compact format used by media cards
+ * (for example, 11,4K, 210K, or 1,5M).
  */
 fun formatViewCountText(value: String?): String? {
     if (value.isNullOrBlank()) return null
@@ -700,6 +700,7 @@ fun SongListItem(
 fun SongGridItem(
     song: Song,
     modifier: Modifier = Modifier,
+    viewCountText: String? = null,
     showLikedIcon: Boolean = true,
     showInLibraryIcon: Boolean = false,
     showDownloadIcon: Boolean = true,
@@ -728,6 +729,7 @@ fun SongGridItem(
                 joinByBullet(
                     song.artists.joinToString { it.name },
                     makeTimeString(song.song.duration * 1000L),
+                    formatViewCountText(viewCountText),
                 ),
         )
     },
