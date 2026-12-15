@@ -1731,8 +1731,7 @@ fun Lyrics(
                                                         isActiveLine && currentPlaybackPosition >= wordStartMs &&
                                                             currentPlaybackPosition < wordEndMs
                                                     val hasWordPassed =
-                                                        (isActiveLine && currentPlaybackPosition >= wordEndMs) ||
-                                                            (!isActiveLine && index < displayedCurrentLineIndex)
+                                                        isActiveLine && currentPlaybackPosition >= wordEndMs
                                                     val isUpcoming = isActiveLine && currentPlaybackPosition < wordStartMs
 
                                                     if (isWordActive && wordDuration > 0) {
@@ -1834,8 +1833,7 @@ fun Lyrics(
                                                         isActiveLine && currentPlaybackPosition >= wordStartMs &&
                                                             currentPlaybackPosition < wordEndMs
                                                     val hasWordPassed =
-                                                        (isActiveLine && currentPlaybackPosition >= wordEndMs) ||
-                                                            (!isActiveLine && index < displayedCurrentLineIndex)
+                                                        isActiveLine && currentPlaybackPosition >= wordEndMs
 
                                                     val rawProgress =
                                                         if (isWordActive && wordDuration > 0) {
