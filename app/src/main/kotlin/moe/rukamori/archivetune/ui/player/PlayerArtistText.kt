@@ -23,6 +23,13 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import moe.rukamori.archivetune.models.MediaMetadata
+import moe.rukamori.archivetune.ui.component.formatViewCountText
+
+fun artistNamesWithViews(artists: List<MediaMetadata.Artist>, separator: String = ", "): String {
+    val names = artists.joinToString(separator) { it.name }
+    val views = formatViewCountText(artists.firstOrNull()?.viewCountText)
+    return if (views.isNullOrBlank()) names else listOf(names, views).filter(String::isNotBlank).joinToString(" • ")
+}
 
 /**
  * Renders a comma-separated artist line where **each artist name is individually tappable**.
@@ -54,6 +61,10 @@ fun ClickableArtists(
                 append(artist.name)
                 pop()
                 if (index != artists.lastIndex) append(", ")
+            }
+            formatViewCountText(artists.firstOrNull()?.viewCountText)?.let { views ->
+                append(" • ")
+                append(views)
             }
         }
     }
