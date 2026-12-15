@@ -695,6 +695,12 @@ fun LyricsV2(
                             1f
                         }
 
+                        // Completed lines keep the same dim level as the nearest upcoming line,
+                        // including while the user is manually scrolling through lyrics.
+                        isPast -> {
+                            0.52f
+                        }
+
                         isManualScrolling -> {
                             when {
                                 distanceFromActive == 1 -> 0.72f
@@ -702,12 +708,6 @@ fun LyricsV2(
                                 distanceFromActive == 3 -> 0.40f
                                 else -> 0.28f
                             }
-                        }
-
-                        // Keep completed lyrics as dim as the immediately upcoming line.
-                        // Do not let older lines become brighter or darker based on their distance.
-                        isPast -> {
-                            0.52f
                         }
 
                         distanceFromActive == 1 -> {
