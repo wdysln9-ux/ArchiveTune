@@ -3620,6 +3620,7 @@ private fun V9LandscapeContent(
                     iconColor = textBackgroundColor,
                     onCollapseClick = onCollapseClick,
                     onLyricsClick = onLyricsClick,
+                    lyricsActive = showInlineLyrics,
                     onQueueClick = onQueueClick,
                     onMenuClick = onMenuClick,
                     )
