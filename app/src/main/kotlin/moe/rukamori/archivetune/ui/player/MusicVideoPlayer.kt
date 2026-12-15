@@ -449,9 +449,7 @@ internal fun MusicVideoArtwork(
                     WindowCompat.getInsetsController(it, it.decorView)
                 }
                 controller?.systemBarsBehavior =
-                    WindowInsetsCompat.Type.systemBars().let {
-                        androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-                    }
+                    androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
                 controller?.hide(WindowInsetsCompat.Type.systemBars())
                 onDispose {
                     controller?.show(WindowInsetsCompat.Type.systemBars())
