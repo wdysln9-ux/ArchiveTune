@@ -154,6 +154,60 @@ import moe.rukamori.archivetune.utils.rememberPreference
 import moe.rukamori.archivetune.utils.reportException
 import kotlin.math.roundToInt
 
+
+/**
+ * Converts YouTube's localized view-count label to the compact Indonesian format
+ * used by media cards (for example, 11.4 rb, 210 rb, or 1.5 jt).
+ */
+fun formatViewCountText(value: String?): String? {
+    if (value.isNullOrBlank()) return null
+
+    val match = Regex("""(?i)([0-9][0-9.,]*)\\s*(k|m|b|rb|ribu|jt|juta)?""").find(value)
+        ?: return value.trim().takeIf { it.isNotEmpty() }
+    val numberText = match.groupValues[1]
+    val suffix = match.groupValues[2].lowercase()
+    val normalizedNumber =
+        when {
+            numberText.contains(",") && numberText.contains(".") -> {
+                if (numberText.lastIndexOf(',') > numberText.lastIndexOf('.')) {
+                    numberText.replace(".", "").replace(',', '.')
+                } else {
+                    numberText.replace(",", "")
+                }
+            }
+            numberText.contains(",") -> {
+                val decimals = numberText.substringAfterLast(',').length
+                if (decimals == 3) numberText.replace(",", "") else numberText.replace(',', '.')
+            }
+            numberText.contains(".") -> {
+                val decimals = numberText.substringAfterLast('.').length
+                if (decimals == 3) numberText.replace(".", "") else numberText
+            }
+            else -> numberText
+        }
+    val multiplier =
+        when (suffix) {
+            "k", "rb", "ribu" -> 1_000.0
+            "m", "jt", "juta" -> 1_000_000.0
+            "b" -> 1_000_000_000.0
+            else -> 1.0
+        }
+    val count = normalizedNumber.toDoubleOrNull()?.times(multiplier) ?: return value.trim()
+    if (!count.isFinite() || count < 0.0) return value.trim()
+
+    fun compact(amount: Double): String {
+        val rounded = (amount * 10.0).roundToInt() / 10.0
+        return if (rounded % 1.0 == 0.0) rounded.toLong().toString() else "%.1f".format(java.util.Locale.US, rounded)
+    }
+
+    return when {
+        count >= 1_000_000.0 -> "${compact(count / 1_000_000.0)} jt"
+        count >= 100_000.0 -> "${(count / 1_000.0).toLong()} rb"
+        count >= 1_000.0 -> "${compact(count / 1_000.0)} rb"
+        else -> count.toLong().toString()
+    }
+}
+
 const val ActiveBoxAlpha = 0.6f
 
 private val GridArtworkShape = RoundedCornerShape(GridThumbnailCornerRadius)
@@ -605,7 +659,7 @@ fun SongListItem(
                 joinByBullet(
                     song.artists.joinToString { it.name },
                     makeTimeString(song.song.duration * 1000L),
-                    viewCountText,
+                    formatViewCountText(viewCountText),
                 ),
             badges = badges,
             thumbnailContent = {
@@ -1548,7 +1602,7 @@ fun YouTubeListItem(
                         joinByBullet(
                             item.artists.joinToString { it.name },
                             makeTimeString(item.duration?.times(1000L)),
-                            viewCountText,
+                            formatViewCountText(viewCountText ?: item.viewCountText),
                         )
                     }
 
@@ -1673,7 +1727,7 @@ fun YouTubeGridItem(
         subtitle = {
             val subtitle =
                 when (item) {
-                    is SongItem -> joinByBullet(item.artists.joinToString { it.name }, makeTimeString(item.duration?.times(1000L)))
+                    is SongItem -> joinByBullet(item.artists.joinToString { it.name }, makeTimeString(item.duration?.times(1000L)), formatViewCountText(item.viewCountText))
                     is AlbumItem -> joinByBullet(item.artists?.joinToString { it.name }, item.year?.toString())
                     is ArtistItem -> stringResource(R.string.artist_subtitle)
                     is PlaylistItem -> joinByBullet(item.author?.name, item.songCountText)
