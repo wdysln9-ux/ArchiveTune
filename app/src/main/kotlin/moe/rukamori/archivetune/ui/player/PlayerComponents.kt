@@ -3433,14 +3433,17 @@ private fun V9PortraitContent(
                         modifier = Modifier.size(32.dp)
                     )
                 }
-                V9HeaderButton(
-                    iconRes = R.drawable.lyrics,
-                    contentDescription = stringResource(R.string.lyrics),
-                    containerColor = textButtonColor.copy(alpha = 0.16f),
-                    iconColor = textBackgroundColor,
-                    shape = RoundedCornerShape(22.dp),
+                ToggleSegmentButton(
+                    modifier = Modifier.size(48.dp),
+                    active = showInlineLyrics,
+                    activeColor = textBackgroundColor,
+                    activeCornerRadius = 22.dp,
+                    activeContentColor = MaterialTheme.colorScheme.onPrimary,
+                    inactiveColor = textBackgroundColor.copy(alpha = 0.08f),
+                    inactiveContentColor = textBackgroundColor.copy(alpha = 0.6f),
                     onClick = onLyricsClick,
-                    selected = showInlineLyrics,
+                    iconId = R.drawable.lyrics,
+                    contentDesc = stringResource(R.string.lyrics),
                 )
             }
 
