@@ -3258,6 +3258,7 @@ fun V9PlayerContent(
             onCollapseClick = onCollapseClick,
             onQueueClick = onQueueClick,
             onLyricsClick = onLyricsClick,
+            showInlineLyrics = showInlineLyrics,
             onMenuClick = onMenuClick,
             onTitleClick = onTitleClick,
             onArtistClick = onArtistClick,
@@ -3712,6 +3713,15 @@ private fun V9Header(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            V9HeaderButton(
+                iconRes = R.drawable.lyrics,
+                contentDescription = stringResource(R.string.lyrics),
+                containerColor = containerColor,
+                iconColor = iconColor,
+                shape = RoundedCornerShape(22.dp),
+                onClick = onLyricsClick,
+                selected = lyricsActive,
+            )
             V9HeaderButton(
                 iconRes = R.drawable.queue_music,
                 contentDescription = stringResource(R.string.queue),
