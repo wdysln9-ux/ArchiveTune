@@ -112,6 +112,7 @@ class TranslateLyricsUseCase
                     "ASSAMESE" to "as",
                     "BURMESE" to "my",
                     "HAITIAN_CREOLE" to "ht",
+                    "JAVANESE" to "jw",
                     "HEBREW" to "he",
                     "KINYARWANDA" to "rw",
                     "NYANJA_CHICHEWA" to "ny",
