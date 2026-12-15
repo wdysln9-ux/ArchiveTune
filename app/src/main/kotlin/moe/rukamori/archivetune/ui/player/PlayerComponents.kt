@@ -1047,7 +1047,7 @@ fun PlayerPlaybackControls(
                                 .size(width = playButtonWidth, height = playButtonHeight)
                                 .clip(RoundedCornerShape(32.dp)),
                     ) {
-                        if (isLoading) {
+                        if (isLoading || MusicVideoPlayerSession.isBuffering) {
                             CircularWavyProgressIndicator(
                                 modifier = Modifier.size(42.dp),
                                 color = iconButtonColor,
@@ -1168,7 +1168,7 @@ fun PlayerPlaybackControls(
                                 },
                         contentAlignment = Alignment.Center,
                     ) {
-                        if (isLoading) {
+                        if (isLoading || MusicVideoPlayerSession.isBuffering) {
                             CircularWavyProgressIndicator(
                                 modifier = Modifier.size(32.dp),
                                 color = icBackgroundColor,
@@ -1366,7 +1366,7 @@ fun PlayerPlaybackControls(
                             modifier = Modifier.fillMaxSize(),
                             contentAlignment = Alignment.Center,
                         ) {
-                            if (isLoading) {
+                            if (isLoading || MusicVideoPlayerSession.isBuffering) {
                                 CircularWavyProgressIndicator(
                                     modifier = Modifier.size(40.dp),
                                     color = icBackgroundColor,
@@ -1533,7 +1533,7 @@ fun PlayerPlaybackControls(
                                 }
                             },
                 ) {
-                    if (isLoading) {
+                    if (isLoading || MusicVideoPlayerSession.isBuffering) {
                         CircularWavyProgressIndicator(
                             modifier =
                                 Modifier
@@ -1676,7 +1676,7 @@ fun PlayerPlaybackControls(
                                 modifier = Modifier.fillMaxSize(),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                if (isLoading) {
+                                if (isLoading || MusicVideoPlayerSession.isBuffering) {
                                     CircularWavyProgressIndicator(
                                         modifier = Modifier.size(40.dp),
                                         color = iconButtonColor,
@@ -2945,7 +2945,7 @@ internal fun V8TransportControls(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center,
             ) {
-                if (isLoading) {
+                if (isLoading || MusicVideoPlayerSession.isBuffering) {
                     CircularWavyProgressIndicator(
                         modifier = Modifier.size(44.dp),
                         color = foreground,
@@ -5072,7 +5072,7 @@ fun V10PlayerContent(
                     contentAlignment = Alignment.Center
                 ) {
                     CompositionLocalProvider(LocalContentColor provides field) {
-                        if (isLoading && !isPlaying) {
+                        if ((isLoading && !isPlaying) || MusicVideoPlayerSession.isBuffering) {
                             LoadingIndicator(
                                 modifier = Modifier.size(36.dp),
                                 color = field,
