@@ -85,6 +85,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
@@ -599,17 +600,20 @@ private fun V11ArtworkStage(
             Box(
                 modifier =
                     Modifier
-                        .size(artSize)
+                        .then(
+                            if (shown.metadata.isMusicVideo) Modifier.fillMaxWidth().aspectRatio(16f / 9f)
+                            else Modifier.size(artSize),
+                        )
                         .graphicsLayer {
                             val drag = if (shown.key.id == swipeState.owner) swipeState.offset.value else 0f
                             translationX = drag
                             rotationZ = if (animationsDisabled) 0f else drag / artSize.toPx() * 10f
                             scaleX = cardScale
                             scaleY = cardScale
-                            shadowElevation = 20.dp.toPx()
-                            this.shape = shape
-                            clip = true
-                        }.background(palette.onField.copy(alpha = 0.12f))
+                            shadowElevation = if (shown.metadata.isMusicVideo) 0f else 20.dp.toPx()
+                            this.shape = if (shown.metadata.isMusicVideo) androidx.compose.ui.graphics.RectangleShape else shape
+                            clip = !shown.metadata.isMusicVideo
+                        }.background(if (shown.metadata.isMusicVideo) Color.Black else palette.onField.copy(alpha = 0.12f))
                         .pointerInput(isRtl) {
                             val tracker = VelocityTracker()
                             val nextSign = if (isRtl) 1f else -1f
