@@ -239,6 +239,7 @@ internal fun MusicVideoArtwork(
     }
 
     LaunchedEffect(videoId, selectedHeight) {
+        MusicVideoPlayerSession.isBuffering = false
         loading = true
         error = false
         // Keep audio and video from drifting while a new URL or quality is prepared.
