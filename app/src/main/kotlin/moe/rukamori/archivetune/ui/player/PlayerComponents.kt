@@ -5158,51 +5158,7 @@ fun V10PlayerContent(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Editorial quick actions: like, playlist, shuffle, repeat, lyrics.
-            val shuffleEnabled by playerConnection.shuffleModeEnabled.collectAsState()
-            val repeatMode by playerConnection.repeatMode.collectAsState()
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                IconButton(onClick = onToggleLike) {
-                    Icon(
-                        painter = painterResource(if (liked) R.drawable.favorite else R.drawable.favorite_border),
-                        contentDescription = stringResource(if (liked) R.string.action_remove_like else R.string.action_like),
-                        tint = accent,
-                    )
-                }
-                IconButton(onClick = onAddToPlaylistClick) {
-                    Icon(painter = painterResource(R.drawable.library_add), contentDescription = stringResource(R.string.add_to_playlist), tint = accent)
-                }
-                IconButton(onClick = { playerConnection.player.shuffleModeEnabled = !shuffleEnabled }) {
-                    Icon(painter = painterResource(R.drawable.shuffle), contentDescription = stringResource(R.string.shuffle), tint = accent.copy(alpha = if (shuffleEnabled) 1f else 0.45f))
-                }
-                IconButton(onClick = { playerConnection.player.toggleRepeatMode() }) {
-                    Icon(
-                        painter = painterResource(if (repeatMode == Player.REPEAT_MODE_ONE) R.drawable.repeat_one else R.drawable.repeat_on),
-                        contentDescription = stringResource(if (repeatMode == Player.REPEAT_MODE_ONE) R.string.repeat_mode_one else R.string.repeat_mode_all),
-                        tint = accent.copy(alpha = if (repeatMode == Player.REPEAT_MODE_OFF) 0.45f else 1f),
-                    )
-                }
-                Box(
-                    modifier =
-                        Modifier
-                            .size(48.dp)
-                            .combinedClickable(
-                                onClick = onLyricsClick,
-                                onLongClick = onLyricsLongClick,
-                            ),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.lyrics),
-                        contentDescription = stringResource(R.string.lyrics),
-                        tint = accent,
-                    )
-                }
-            }
+
         }
     }
 }
