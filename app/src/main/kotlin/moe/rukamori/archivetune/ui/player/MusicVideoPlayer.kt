@@ -359,7 +359,6 @@ internal fun MusicVideoArtwork(
                     },
                     modifier = Modifier.fillMaxSize(),
                 )
-            }
             if (loading) {
                 // Keep the video thumbnail visible while the stream is being resolved and prepared.
                 AsyncImage(
