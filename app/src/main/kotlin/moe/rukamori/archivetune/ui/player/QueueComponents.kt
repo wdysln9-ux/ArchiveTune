@@ -1237,7 +1237,8 @@ fun QueueCollapsedContentV9(
     repeatMode: Int,
     onShuffleClick: () -> Unit,
     onRepeatModeClick: () -> Unit,
-    onMenuClick: () -> Unit,
+    onLyricsClick: () -> Unit,
+    onLyricsLongClick: () -> Unit,
     onSleepTimerClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -1399,40 +1400,40 @@ fun QueueCollapsedContentV9(
                     )
                 }
 
-                Surface(
-                    onClick = {
-                        if (enableHapticFeedback) {
-                            view.performHapticFeedback(
-                                android.view.HapticFeedbackConstants.CONTEXT_CLICK,
-                                android.view.HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING,
-                            )
-                        }
-                        onMenuClick()
-                    },
-                    shape =
-                        RoundedCornerShape(
-                            topStart = 12.dp,
-                            bottomStart = 12.dp,
-                            topEnd = 34.dp,
-                            bottomEnd = 34.dp,
-                        ),
-                    color = buttonContainerColor,
+                Box(
                     modifier =
                         Modifier
                             .weight(1f)
-                            .height(56.dp),
+                            .height(56.dp)
+                            .clip(
+                                RoundedCornerShape(
+                                    topStart = 12.dp,
+                                    bottomStart = 12.dp,
+                                    topEnd = 34.dp,
+                                    bottomEnd = 34.dp,
+                                ),
+                            )
+                            .background(buttonContainerColor)
+                            .combinedClickable(
+                                onClick = {
+                                    if (enableHapticFeedback) {
+                                        view.performHapticFeedback(
+                                            android.view.HapticFeedbackConstants.CONTEXT_CLICK,
+                                            android.view.HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING,
+                                        )
+                                    }
+                                    onLyricsClick()
+                                },
+                                onLongClick = onLyricsLongClick,
+                            ),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.more_horiz),
-                            contentDescription = stringResource(R.string.more_options),
-                            tint = textBackgroundColor,
-                            modifier = Modifier.size(28.dp),
-                        )
-                    }
+                    Icon(
+                        painter = painterResource(R.drawable.lyrics),
+                        contentDescription = stringResource(R.string.lyrics),
+                        tint = textBackgroundColor,
+                        modifier = Modifier.size(28.dp),
+                    )
                 }
             }
         }
