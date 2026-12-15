@@ -292,8 +292,11 @@ internal fun MusicVideoArtwork(
                         audioPlayer.pause()
                     }
                 } else if (playbackState == Player.STATE_READY && resumeAudioAfterVideoBuffer) {
+                    // Buffering paused the audio player itself, so the external isPlaying
+                    // state may already be false here. Resume based on the saved pre-buffer
+                    // playback state instead of checking that now-paused state.
                     resumeAudioAfterVideoBuffer = false
-                    if (isPlaying) audioPlayer.play()
+                    audioPlayer.play()
                 }
             }
         }
