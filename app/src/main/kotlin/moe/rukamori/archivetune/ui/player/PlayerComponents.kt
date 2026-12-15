@@ -2391,7 +2391,7 @@ private fun V8PortraitContent(
                 72.dp +
                 bottomGap
         val maxArtworkSize =
-            (maxWidth - contentPadding * 2)
+            (if (mediaMetadata.isMusicVideo) maxWidth * (9f / 16f) else maxWidth - contentPadding * 2)
                 .coerceAtMost(if (compactHeight) 360.dp else 420.dp)
         val artworkSize =
             maxArtworkSize
@@ -2516,7 +2516,10 @@ private fun V8LandscapeContent(
         val contentGap = 24.dp
         val artworkSize =
             (maxHeight - 16.dp)
-                .coerceAtMost((maxWidth - horizontalPadding * 2 - contentGap) * 0.44f)
+                .coerceAtMost(
+                    (maxWidth - horizontalPadding * 2 - contentGap) *
+                        (if (mediaMetadata.isMusicVideo) 0.44f * (9f / 16f) else 0.44f)
+                )
                 .coerceAtLeast(0.dp)
 
         Row(
@@ -2659,8 +2662,11 @@ private fun V8Artwork(
     Box(
         modifier =
             Modifier
-                .size(size)
-                .clip(RoundedCornerShape(8.dp))
+                .then(
+                    if (isMusicVideo) Modifier.width(size * (16f / 9f)).height(size)
+                    else Modifier.size(size)
+                )
+                .clip(if (isMusicVideo) RectangleShape else RoundedCornerShape(8.dp))
                 .background(Color.White.copy(alpha = 0.08f)),
     ) {
         AsyncImage(
