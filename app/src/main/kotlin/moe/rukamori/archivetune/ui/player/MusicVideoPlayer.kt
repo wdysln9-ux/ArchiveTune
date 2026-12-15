@@ -164,7 +164,7 @@ private object MusicVideoStreamResolver {
     }
 }
 
-internal object MusicVideoPlayerSession {
+private object MusicVideoPlayerSession {
     var isBuffering by mutableStateOf(false)
     @Volatile private var sharedPlayer: ExoPlayer? = null
     var loadedVideoId: String? = null
@@ -182,6 +182,9 @@ internal object MusicVideoPlayerSession {
         loadedStream = stream
     }
 }
+
+internal val isMusicVideoBuffering: Boolean
+    get() = MusicVideoPlayerSession.isBuffering
 
 internal suspend fun fetchMusicVideoViewCount(videoId: String): Long? =
     runCatching { MusicVideoStreamResolver.getViewCount(videoId) }.getOrNull()
@@ -304,6 +307,7 @@ internal fun MusicVideoArtwork(
             }
         }
         videoPlayer.addListener(listener)
+        MusicVideoPlayerSession.isBuffering = videoPlayer.playbackState == Player.STATE_BUFFERING
         onDispose { videoPlayer.removeListener(listener) }
     }
 
