@@ -366,7 +366,7 @@ fun V11PlayerContent(
                         modifier = Modifier.weight(0.45f).fillMaxSize(),
                         contentAlignment = Alignment.Center,
                     ) {
-                        artwork(min(maxWidth, maxHeight) * 0.82f)
+                        artwork(if (mediaMetadata.isMusicVideo) maxWidth else min(maxWidth, maxHeight) * 0.82f)
                         if (showInlineLyrics) {
                             EditorialInlineLyrics(
                                 mediaMetadata = mediaMetadata,
@@ -422,7 +422,10 @@ fun V11PlayerContent(
                     contentAlignment = Alignment.Center,
                 ) {
                     val cap = if (wide) 480.dp else 400.dp
-                    artwork(minOf(maxWidth - 64.dp, maxHeight * 0.86f, cap))
+                    artwork(
+                        if (mediaMetadata.isMusicVideo) maxWidth
+                        else minOf(maxWidth - 64.dp, maxHeight * 0.86f, cap),
+                    )
                     if (showInlineLyrics) {
                         EditorialInlineLyrics(
                             mediaMetadata = mediaMetadata,
