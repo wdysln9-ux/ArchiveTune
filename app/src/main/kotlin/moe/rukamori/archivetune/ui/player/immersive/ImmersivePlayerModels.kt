@@ -52,6 +52,7 @@ data class ImmersivePlayerUiModel(
 data class ImmersivePlayerArtist(
     val id: String?,
     val name: String,
+    val viewCountText: String? = null,
 )
 
 sealed interface ImmersivePlayerAction {
