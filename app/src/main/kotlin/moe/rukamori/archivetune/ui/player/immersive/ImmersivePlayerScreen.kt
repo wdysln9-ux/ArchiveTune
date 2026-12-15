@@ -91,6 +91,8 @@ import dev.chrisbanes.haze.blur.hazeBlur
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import moe.rukamori.archivetune.R
+import moe.rukamori.archivetune.LocalPlayerConnection
+import androidx.media3.common.Player
 import moe.rukamori.archivetune.ui.component.ListDialog
 import moe.rukamori.archivetune.canvas.CanvasVideo
 import moe.rukamori.archivetune.ui.player.LandscapePlayerControls
@@ -391,8 +393,11 @@ private fun ImmersiveBackdrop(
     backdropBlurAmount: Int,
     backdropOffsetY: Dp = 0.dp,
 ) {
-    val hazeState = rememberHazeState()
+    val playerConnection = LocalPlayerConnection.current
+    val currentMetadata = playerConnection?.mediaMetadata?.value
+    val isMusicVideo = currentMetadata?.id == mediaId && currentMetadata.isMusicVideo
     val artworkRequest = rememberOfflineArtworkImageRequest(artworkUrl)
+    val hazeState = rememberHazeState()
     val artworkPlaceholder = painterResource(R.drawable.immersive_artwork_placeholder)
     val canvasArtworkRequest = rememberOfflineArtworkImageRequest(canvas?.static)
     val blurRadius = remember(backdropBlurAmount) { backdropBlurAmount.coerceIn(0, 100).dp }
@@ -528,21 +533,42 @@ private fun ImmersiveBackdrop(
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
             )
-            CanvasArtworkPlayer(
-                source = canvas?.source,
-                primaryUrl = canvas?.animatedVertical ?: canvas?.animated,
-                fallbackUrl = canvas?.videoUrlVertical ?: canvas?.videoUrl,
-                isPlaying = isPlaying,
-                resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM,
-                onFrameCaptured = remember(mediaId, canvas, onAction) {
-                    { bitmap ->
-                        if (canvas != null) {
-                            onAction(ImmersivePlayerAction.CanvasFrameCaptured(mediaId, canvas, bitmap?.asImageBitmap()))
+            if (isMusicVideo && playerConnection != null) {
+                MusicVideoArtwork(
+                    videoId = mediaId,
+                    isPlaying = isPlaying,
+                    audioPlayer = playerConnection.player,
+                    positionMs = playerConnection.player.currentPosition,
+                    modifier = Modifier.fillMaxSize(),
+                    fallback = {
+                        AsyncImage(
+                            model = artworkRequest,
+                            placeholder = artworkPlaceholder,
+                            error = artworkPlaceholder,
+                            fallback = artworkPlaceholder,
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    },
+                )
+            } else {
+                CanvasArtworkPlayer(
+                    source = canvas?.source,
+                    primaryUrl = canvas?.animatedVertical ?: canvas?.animated,
+                    fallbackUrl = canvas?.videoUrlVertical ?: canvas?.videoUrl,
+                    isPlaying = isPlaying,
+                    resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM,
+                    onFrameCaptured = remember(mediaId, canvas, onAction) {
+                        { bitmap ->
+                            if (canvas != null) {
+                                onAction(ImmersivePlayerAction.CanvasFrameCaptured(mediaId, canvas, bitmap?.asImageBitmap()))
+                            }
                         }
-                    }
-                },
-                modifier = Modifier.fillMaxSize(),
-            )
+                    },
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
             Box(
                 modifier =
                     Modifier
