@@ -164,7 +164,8 @@ private object MusicVideoStreamResolver {
     }
 }
 
-private object MusicVideoPlayerSession {
+internal object MusicVideoPlayerSession {
+    var isBuffering by mutableStateOf(false)
     @Volatile private var sharedPlayer: ExoPlayer? = null
     var loadedVideoId: String? = null
     var loadedHeight: Int? = null
@@ -287,6 +288,7 @@ internal fun MusicVideoArtwork(
     DisposableEffect(videoPlayer, audioPlayer, isPlaying) {
         val listener = object : Player.Listener {
             override fun onPlaybackStateChanged(playbackState: Int) {
+                MusicVideoPlayerSession.isBuffering = playbackState == Player.STATE_BUFFERING
                 if (playbackState == Player.STATE_BUFFERING) {
                     if (audioPlayer.isPlaying || audioPlayer.playWhenReady) {
                         resumeAudioAfterVideoBuffer = true
