@@ -289,9 +289,6 @@ private fun ImmersivePortrait(
                 onAction = onAction,
             )
             Spacer(modifier = Modifier.weight(1f))
-            if (showVolumeBar) {
-                VolumeControls(volume = model.volume, onAction = onAction)
-            }
             Spacer(modifier = Modifier.height(32.dp))
         }
     }
