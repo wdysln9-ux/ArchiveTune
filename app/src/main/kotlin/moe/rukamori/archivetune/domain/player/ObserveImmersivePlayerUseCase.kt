@@ -46,7 +46,7 @@ class ObserveImmersivePlayerUseCase @Inject constructor(
         return ImmersivePlayerUiModel(
             mediaId = metadata.id,
             title = metadata.title,
-            artists = metadata.artists.map { ImmersivePlayerArtist(it.id, it.name) },
+            artists = metadata.artists.map { ImmersivePlayerArtist(it.id, it.name, it.viewCountText) },
             albumId = metadata.album?.id,
             sourceTitle = metadata.album?.title?.takeIf(String::isNotBlank) ?: data.queueTitle.orEmpty(),
             artworkUrl = metadata.thumbnailUrl?.takeIf(String::isNotBlank)
