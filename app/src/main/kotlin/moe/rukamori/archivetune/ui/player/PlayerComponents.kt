@@ -2168,16 +2168,6 @@ fun V8PlayerControlsContent(
                 onNextClick = onNextClick,
             )
 
-            if (showVolumeBar) {
-                Spacer(Modifier.height(transportToVolumeGap))
-
-                V8VolumeControls(
-                    volume = volume,
-                    foreground = foreground,
-                    secondaryForeground = secondaryForeground,
-                    onVolumeChange = onVolumeChange,
-                )
-            }
         }
     }
 }
@@ -2385,14 +2375,7 @@ private fun V8PortraitContent(
             }
         val controlsGap = if (compactHeight) 10.dp else 18.dp
         val progressToTransportGap = if (compactHeight) 8.dp else 18.dp
-        val transportToVolumeGap = if (compactHeight) 8.dp else 18.dp
         val bottomGap = if (compactHeight) 8.dp else 16.dp
-        val volumeControlsHeight =
-            if (showVolumeBar) {
-                transportToVolumeGap + 30.dp
-            } else {
-                0.dp
-            }
         val reservedControlsHeight =
             headerTop +
                 56.dp +
@@ -2403,7 +2386,6 @@ private fun V8PortraitContent(
                 62.dp +
                 progressToTransportGap +
                 72.dp +
-                volumeControlsHeight +
                 bottomGap
         val maxArtworkSize =
             (maxWidth - contentPadding * 2)
@@ -2484,17 +2466,6 @@ private fun V8PortraitContent(
                 onPlayPauseClick = onPlayPauseClick,
                 onNextClick = onNextClick,
             )
-
-            if (showVolumeBar) {
-                Spacer(Modifier.height(transportToVolumeGap))
-
-                V8VolumeControls(
-                    volume = volume,
-                    foreground = foreground,
-                    secondaryForeground = secondaryForeground,
-                    onVolumeChange = onVolumeChange,
-                )
-            }
 
             Spacer(Modifier.height(bottomGap))
         }
