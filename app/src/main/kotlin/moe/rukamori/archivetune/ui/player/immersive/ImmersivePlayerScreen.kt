@@ -510,8 +510,10 @@ private fun ImmersiveBackdrop(
         Box(
             modifier =
                 Modifier
-                    .size(width = artWidth, height = artHeight)
-                    .align(Alignment.TopStart)
+                    .then(
+                        if (isMusicVideo) Modifier.fillMaxSize()
+                        else Modifier.size(width = artWidth, height = artHeight).align(Alignment.TopStart),
+                    )
                     .graphicsLayer {
                         compositingStrategy = CompositingStrategy.Offscreen
                     }.drawWithContent {
