@@ -211,7 +211,10 @@ internal fun MusicVideoArtwork(
     var error by remember(videoId, selectedHeight) { mutableStateOf(false) }
     var loading by remember(videoId, selectedHeight) { mutableStateOf(true) }
     var controlsVisible by remember(videoId) { mutableStateOf(false) }
-    var showPoster by remember(videoId) { mutableStateOf(false) }
+    // Keep the video/poster choice globally across player styles, tracks, and app restarts.
+    var showPoster by remember(context, preferences) {
+        mutableStateOf(preferences.getBoolean("show_poster", false))
+    }
     var qualityMenuExpanded by remember { mutableStateOf(false) }
     var fullscreen by androidx.compose.runtime.saveable.rememberSaveable(videoId) { mutableStateOf(false) }
     var resolvedHeights by remember(videoId) { mutableStateOf(listOf(360, 480, 720, 1080)) }
@@ -406,7 +409,10 @@ internal fun MusicVideoArtwork(
                 modifier = Modifier.align(Alignment.TopEnd).padding(10.dp)
                     .clip(RoundedCornerShape(18.dp))
                     .background(Color(0xCC171717))
-                    .clickable { showPoster = !showPoster }
+                    .clickable {
+                        showPoster = !showPoster
+                        preferences.edit().putBoolean("show_poster", showPoster).apply()
+                    }
                     .padding(horizontal = 12.dp, vertical = 8.dp),
             ) {
                 Text(if (showPoster) "Video" else "Poster", color = Color.White)
