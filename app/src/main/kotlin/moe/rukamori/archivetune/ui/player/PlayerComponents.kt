@@ -4785,14 +4785,6 @@ fun V10PlayerContent(
                         color = accent.copy(alpha = 0.8f),
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    V10ToggleButton(
-                        checked = showInlineLyrics,
-                        onClick = onLyricsClick,
-                        accent = accent,
-                        field = field,
-                        iconResId = R.drawable.lyrics,
-                        contentDescription = stringResource(R.string.lyrics),
-                    )
                     Row(
                         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -5028,6 +5020,14 @@ fun V10PlayerContent(
                     style = MaterialTheme.typography.labelLarge.copy(letterSpacing = 2.sp),
                     color = accent.copy(alpha = 0.8f),
                     modifier = Modifier,
+                )
+                V10ToggleButton(
+                    checked = showInlineLyrics,
+                    onClick = onLyricsClick,
+                    accent = accent,
+                    field = field,
+                    iconResId = R.drawable.lyrics,
+                    contentDescription = stringResource(R.string.lyrics),
                 )
             }
         }
