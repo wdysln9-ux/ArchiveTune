@@ -405,27 +405,8 @@ internal fun QueueFooter(
                         viewModel.onAction(QueueAction.ToggleShuffle)
                     },
                     onRepeatModeClick = { viewModel.onAction(QueueAction.ToggleRepeat) },
-                    onMenuClick = {
-                        menuState.show {
-                            PlayerMenu(
-                                mediaMetadata = mediaMetadata,
-                                navController = navController,
-                                playerBottomSheetState = playerBottomSheetState,
-                                sleepTimerEnabled = sleepTimerEnabled,
-                                onSleepTimerClick = {
-                                    viewModel.sleepTimerClick()
-                                },
-                                onShowDetailsDialog = {
-                                    mediaMetadata?.id?.let {
-                                        bottomSheetPageState.show {
-                                            ShowMediaInfo(it)
-                                        }
-                                    }
-                                },
-                                onDismiss = menuState::dismiss,
-                            )
-                        }
-                    },
+                    onLyricsClick = onShowLyrics,
+                    onLyricsLongClick = onShowLyricsLongClick,
                     onSleepTimerClick = {
                         viewModel.sleepTimerClick()
                     },
