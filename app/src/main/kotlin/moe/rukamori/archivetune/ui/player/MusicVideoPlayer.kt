@@ -302,10 +302,10 @@ internal fun MusicVideoArtwork(
                         audioPlayer.pause()
                     }
                 } else if (playbackState == Player.STATE_READY && resumeAudioAfterVideoBuffer) {
-                    // Resume both clocks from the saved pre-buffer state. The main player's
-                    // isPlaying flow can already report false because we paused it ourselves.
+                    // Buffering paused the audio player itself, so the external isPlaying
+                    // state may already be false here. Resume based on the saved pre-buffer
+                    // playback state instead of checking that now-paused state.
                     resumeAudioAfterVideoBuffer = false
-                    videoPlayer.playWhenReady = true
                     audioPlayer.play()
                 }
             }
@@ -371,16 +371,12 @@ internal fun MusicVideoArtwork(
                 )
             if (loading) {
                 // Keep the video thumbnail visible while the stream is being resolved and prepared.
-                if (poster != null) {
-                    poster()
-                } else {
-                    AsyncImage(
-                        model = "https://i.ytimg.com/vi/$videoId/hqdefault.jpg",
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                }
+                AsyncImage(
+                    model = "https://i.ytimg.com/vi/$videoId/hqdefault.jpg",
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
                 Text("Memuat video…", color = Color.White, modifier = Modifier.align(Alignment.Center))
             } else if (error) {
                 Surface(
