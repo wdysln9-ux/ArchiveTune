@@ -1463,9 +1463,9 @@ fun BottomSheetPlayer(
                                 .fillMaxSize()
                                 .background(littleBackground),
                     ) {
-                        if (mediaMetadata?.isMusicVideo == true && mediaMetadata.id.isNotBlank()) {
+                        mediaMetadata?.takeIf { it.isMusicVideo && it.id.isNotBlank() }?.let { videoMetadata ->
                             MusicVideoArtwork(
-                                videoId = mediaMetadata.id,
+                                videoId = videoMetadata.id,
                                 isPlaying = isPlaying,
                                 audioPlayer = playerConnection.player,
                                 positionMs = sliderPosition ?: position,
@@ -1785,9 +1785,9 @@ fun BottomSheetPlayer(
                                 .fillMaxSize()
                                 .background(littleBackground),
                     ) {
-                        if (mediaMetadata?.isMusicVideo == true && mediaMetadata.id.isNotBlank()) {
+                        mediaMetadata?.takeIf { it.isMusicVideo && it.id.isNotBlank() }?.let { videoMetadata ->
                             MusicVideoArtwork(
-                                videoId = mediaMetadata.id,
+                                videoId = videoMetadata.id,
                                 isPlaying = isPlaying,
                                 audioPlayer = playerConnection.player,
                                 positionMs = sliderPosition ?: position,
