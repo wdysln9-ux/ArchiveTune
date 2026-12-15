@@ -1453,6 +1453,8 @@ fun QueueCollapsedContentV10(
     onRepeatModeClick: () -> Unit,
     onToggleLike: () -> Unit,
     onAddToPlaylistClick: () -> Unit,
+    onLyricsClick: () -> Unit,
+    onLyricsLongClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
 
@@ -1491,16 +1493,24 @@ fun QueueCollapsedContentV10(
                     .fillMaxWidth()
                     .padding(horizontal = 38.dp),
         ) {
-            // 1. Queue (expand action) - leftmost
+            // Keep one native action row, in the same order as the Editorial design.
             EditorialSegmentedButton(
-                onClick = onExpandQueue,
+                onClick = onToggleLike,
                 accent = accent,
                 field = field,
-                isFirst = true,
-                iconResId = R.drawable.queue_music,
-                contentDescription = stringResource(R.string.queue),
+                checked = currentSongLiked,
+                isToggle = true,
+                iconResId = if (currentSongLiked) R.drawable.favorite else R.drawable.favorite_border,
+                contentDescription = stringResource(if (currentSongLiked) R.string.action_remove_like else R.string.action_like),
             )
-            // 2. Shuffle (toggle)
+            EditorialSegmentedButton(
+                onClick = onAddToPlaylistClick,
+                accent = accent,
+                field = field,
+                isLast = false,
+                iconResId = R.drawable.library_add,
+                contentDescription = stringResource(R.string.add_to_playlist),
+            )
             EditorialSegmentedButton(
                 onClick = onShuffleClick,
                 accent = accent,
@@ -1511,7 +1521,6 @@ fun QueueCollapsedContentV10(
                 iconResId = R.drawable.shuffle,
                 contentDescription = stringResource(if (shuffleModeEnabled) R.string.action_shuffle_on else R.string.action_shuffle_off),
             )
-            // 3. Repeat (toggle)
             EditorialSegmentedButton(
                 onClick = onRepeatModeClick,
                 accent = accent,
@@ -1520,33 +1529,22 @@ fun QueueCollapsedContentV10(
                 isToggle = true,
                 enabled = canControlPlayback,
                 iconResId = if (repeatMode == Player.REPEAT_MODE_ONE) R.drawable.repeat_one else R.drawable.repeat,
-                contentDescription =
-                    stringResource(
-                        when (repeatMode) {
-                            Player.REPEAT_MODE_ONE -> R.string.repeat_mode_one
-                            Player.REPEAT_MODE_ALL -> R.string.repeat_mode_all
-                            else -> R.string.repeat_mode_off
-                        },
-                    ),
+                contentDescription = stringResource(
+                    when (repeatMode) {
+                        Player.REPEAT_MODE_ONE -> R.string.repeat_mode_one
+                        Player.REPEAT_MODE_ALL -> R.string.repeat_mode_all
+                        else -> R.string.repeat_mode_off
+                    },
+                ),
             )
-            // 4. Like (toggle)
             EditorialSegmentedButton(
-                onClick = onToggleLike,
-                accent = accent,
-                field = field,
-                checked = currentSongLiked,
-                isToggle = true,
-                iconResId = if (currentSongLiked) R.drawable.favorite else R.drawable.favorite_border,
-                contentDescription = stringResource(if (currentSongLiked) R.string.action_remove_like else R.string.action_like),
-            )
-            // 5. Add to Playlist (action) - rightmost
-            EditorialSegmentedButton(
-                onClick = onAddToPlaylistClick,
+                onClick = onLyricsClick,
+                onLongClick = onLyricsLongClick,
                 accent = accent,
                 field = field,
                 isLast = true,
-                iconResId = R.drawable.library_add,
-                contentDescription = stringResource(R.string.add_to_playlist),
+                iconResId = R.drawable.lyrics,
+                contentDescription = stringResource(R.string.lyrics),
             )
         }
     }
@@ -1557,6 +1555,7 @@ fun QueueCollapsedContentV10(
 @Composable
 private fun RowScope.EditorialSegmentedButton(
     onClick: () -> Unit,
+    onLongClick: (() -> Unit)? = null,
     accent: Color,
     field: Color,
     checked: Boolean = false,
@@ -1602,12 +1601,16 @@ private fun RowScope.EditorialSegmentedButton(
                         role = Role.Button
                     }
                 }
-                .clickable(enabled = enabled) {
-                    if (isToggle) {
-                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                    }
-                    onClick()
-                },
+                .combinedClickable(
+                    enabled = enabled,
+                    onClick = {
+                        if (isToggle) {
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        }
+                        onClick()
+                    },
+                    onLongClick = onLongClick,
+                ),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
