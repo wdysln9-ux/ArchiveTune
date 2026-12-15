@@ -1,4 +1,6 @@
 [
+  {"name": "Indonesian", "code": "INDONESIAN"},
+  {"name": "Javanese", "code": "JAVANESE"},
   {"name": "Afrikaans", "code": "AFRIKAANS"},
   {"name": "Albanian", "code": "ALBANIAN"},
   {"name": "Amharic", "code": "AMHARIC"},
@@ -42,11 +44,9 @@
   {"name": "Hungarian", "code": "HUNGARIAN"},
   {"name": "Icelandic", "code": "ICELANDIC"},
   {"name": "Igbo", "code": "IGBO"},
-  {"name": "Indonesian", "code": "INDONESIAN"},
   {"name": "Irish", "code": "IRISH"},
   {"name": "Italian", "code": "ITALIAN"},
   {"name": "Japanese", "code": "JAPANESE"},
-  {"name": "Javanese", "code": "JAVANESE"},
   {"name": "Kannada", "code": "KANNADA"},
   {"name": "Kazakh", "code": "KAZAKH"},
   {"name": "Khmer", "code": "KHMER"},
