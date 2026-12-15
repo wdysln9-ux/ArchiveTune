@@ -1996,6 +1996,7 @@ fun BottomSheetPlayer(
                                 sliderPosition = sliderPosition,
                                 lyricsSyncOffset = lyricsSyncOffset,
                                 textColor = dynamicV10AccentColor,
+                                focusAnchorFraction = 0.35f,
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .background(dynamicV10FieldColor)
