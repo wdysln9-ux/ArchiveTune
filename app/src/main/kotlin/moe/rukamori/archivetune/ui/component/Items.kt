@@ -162,7 +162,7 @@ import kotlin.math.roundToInt
 fun formatViewCountText(value: String?): String? {
     if (value.isNullOrBlank()) return null
 
-    val match = Regex("""(?i)([0-9][0-9.,]*)\\s*(k|m|b|rb|ribu|jt|juta)?""").find(value)
+    val match = Regex("""(?i)([0-9][0-9.,]*)\s*(k|m|b|rb|ribu|jt|juta)?""").find(value)
         ?: return value.trim().takeIf { it.isNotEmpty() }
     val numberText = match.groupValues[1]
     val suffix = match.groupValues[2].lowercase()
