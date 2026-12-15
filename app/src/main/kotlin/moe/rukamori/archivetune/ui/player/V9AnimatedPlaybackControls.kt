@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
@@ -80,6 +81,7 @@ fun V9AnimatedPlaybackControls(
     iconSize: Dp = 32.dp,
 ) {
     val isPlaying = isPlayingProvider()
+    val isVideoBuffering = MusicVideoPlayerSession.isBuffering
     var lastClicked by remember { mutableStateOf<V9PlaybackButtonType?>(null) }
     var clickTrigger by remember { mutableStateOf(0) }
     val latestIsPlayingProvider by rememberUpdatedState(newValue = isPlayingProvider)
@@ -201,12 +203,19 @@ fun V9AnimatedPlaybackControls(
                     },
                 contentAlignment = Alignment.Center
             ) {
-                V9MorphingPlayPauseIcon(
-                    isPlaying = playPauseVisualState,
-                    tint = tintPlayPauseIcon,
-                    size = playPauseIconSize,
-                    motionScheme = motionScheme
-                )
+                if (isVideoBuffering) {
+                    CircularWavyProgressIndicator(
+                        modifier = Modifier.size(playPauseIconSize),
+                        color = tintPlayPauseIcon,
+                    )
+                } else {
+                    V9MorphingPlayPauseIcon(
+                        isPlaying = playPauseVisualState,
+                        tint = tintPlayPauseIcon,
+                        size = playPauseIconSize,
+                        motionScheme = motionScheme
+                    )
+                }
             }
 
             val nextWeight by animateFloatAsState(
