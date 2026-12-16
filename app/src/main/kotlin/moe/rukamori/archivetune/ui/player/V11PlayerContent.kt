@@ -336,6 +336,7 @@ fun V11PlayerContent(
             sleepTimerEnabled = sleepTimerEnabled,
             sleepTimerTimeLeft = sleepTimerTimeLeft,
             showSleepCountdown = !narrow,
+            lyricsActive = showInlineLyrics,
             onQueueClick = onQueueClick,
             onLyricsClick = onLyricsClick,
             onLyricsLongClick = onLyricsLongClick,
@@ -1061,6 +1062,7 @@ private fun V11ActionToolbar(
     sleepTimerEnabled: Boolean,
     sleepTimerTimeLeft: Long,
     showSleepCountdown: Boolean,
+    lyricsActive: Boolean,
     onQueueClick: () -> Unit,
     onLyricsClick: () -> Unit,
     onLyricsLongClick: () -> Unit,
@@ -1092,6 +1094,11 @@ private fun V11ActionToolbar(
             modifier =
                 Modifier
                     .size(48.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(
+                        if (lyricsActive) palette.onAccent.copy(alpha = 0.20f)
+                        else Color.Transparent,
+                    )
                     .combinedClickable(
                         onClick = onLyricsClick,
                         onLongClick = onLyricsLongClick,
