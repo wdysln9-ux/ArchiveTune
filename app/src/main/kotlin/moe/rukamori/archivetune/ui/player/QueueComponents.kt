@@ -1238,6 +1238,7 @@ fun QueueCollapsedContentV9(
     onShuffleClick: () -> Unit,
     onRepeatModeClick: () -> Unit,
     onLyricsClick: () -> Unit,
+    lyricsActive: Boolean,
     onLyricsLongClick: () -> Unit,
     onSleepTimerClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -1413,7 +1414,7 @@ fun QueueCollapsedContentV9(
                                     bottomEnd = 34.dp,
                                 ),
                             )
-                            .background(buttonContainerColor)
+                            .background(if (lyricsActive) selectedButtonContainerColor else buttonContainerColor)
                             .combinedClickable(
                                 onClick = {
                                     if (enableHapticFeedback) {
@@ -1456,6 +1457,7 @@ fun QueueCollapsedContentV10(
     onToggleLike: () -> Unit,
     onAddToPlaylistClick: () -> Unit,
     onLyricsClick: () -> Unit,
+    lyricsActive: Boolean,
     onLyricsLongClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -1546,6 +1548,8 @@ fun QueueCollapsedContentV10(
                 accent = accent,
                 field = field,
                 isLast = true,
+                checked = lyricsActive,
+                isToggle = true,
                 iconResId = R.drawable.lyrics,
                 contentDescription = stringResource(R.string.lyrics),
             )
