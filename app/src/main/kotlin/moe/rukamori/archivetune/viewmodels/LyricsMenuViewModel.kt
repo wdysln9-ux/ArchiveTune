@@ -42,6 +42,8 @@ import moe.rukamori.archivetune.constants.AiProvider
 import moe.rukamori.archivetune.constants.AiProviderKey
 import moe.rukamori.archivetune.constants.AiRequestParametersKey
 import moe.rukamori.archivetune.constants.AiSelectedModelKey
+import moe.rukamori.archivetune.constants.AutoTranslateLyricsKey
+import moe.rukamori.archivetune.constants.TranslatorTargetLangKey
 import moe.rukamori.archivetune.db.MusicDatabase
 import moe.rukamori.archivetune.db.entities.LyricsEntity
 import moe.rukamori.archivetune.extensions.toEnum
@@ -339,21 +341,27 @@ class LyricsMenuViewModel
                     val runningJob = coroutineContext[Job]
                     try {
                         _lyricsTranslationState.value =
-                            when (
-                                translateLyricsUseCase(
-                                    mediaId = mediaMetadata.id,
-                                    lyrics = lyrics,
-                                    targetLanguage = targetLanguage,
-                                )
-                            ) {
-                                TranslateLyricsResult.Success -> LyricsTranslationScreenState.Success
-                                TranslateLyricsResult.Empty ->
-                                    LyricsTranslationScreenState.Error(LyricsTranslationError.Failed)
-                                TranslateLyricsResult.UnsupportedLanguage ->
-                                    LyricsTranslationScreenState.Error(
-                                        LyricsTranslationError.UnsupportedLanguage(targetLanguageName),
-                                    )
+                            val result =
+                            translateLyricsUseCase(
+                                mediaId = mediaMetadata.id,
+                                lyrics = lyrics,
+                                targetLanguage = targetLanguage,
+                            )
+                        if (result == TranslateLyricsResult.Success) {
+                            context.dataStore.edit { preferences ->
+                                preferences[TranslatorTargetLangKey] = targetLanguage
+                                preferences[AutoTranslateLyricsKey] = true
                             }
+                        }
+                        when (result) {
+                            TranslateLyricsResult.Success -> LyricsTranslationScreenState.Success
+                            TranslateLyricsResult.Empty ->
+                                LyricsTranslationScreenState.Error(LyricsTranslationError.Failed)
+                            TranslateLyricsResult.UnsupportedLanguage ->
+                                LyricsTranslationScreenState.Error(
+                                    LyricsTranslationError.UnsupportedLanguage(targetLanguageName),
+                                )
+                        }
                     } catch (exception: CancellationException) {
                         throw exception
                     } catch (_: Exception) {
