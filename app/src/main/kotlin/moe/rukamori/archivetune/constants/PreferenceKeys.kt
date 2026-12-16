@@ -464,6 +464,7 @@ val DiscordSmallImageCustomUrlKey = stringKey("discordSmallImageCustomUrl")
 val TranslatorContextsKey = stringKey("translatorContexts")
 val TranslatorTargetLangKey = stringKey("translatorTargetLang")
 val AutoTranslateLyricsKey = booleanKey("autoTranslateLyrics")
+val AutoTranslateLyricsMethodKey = stringKey("autoTranslateLyricsMethod")
 val EnableTranslatorKey = booleanKey("enableTranslator")
 
 val ChipSortTypeKey = stringKey("chipSortType")
