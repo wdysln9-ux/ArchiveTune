@@ -2142,6 +2142,7 @@ fun BottomSheetPlayer(
                             true
                         }
                 },
+                lyricsActive = isLyricsScreenVisible,
                 onShowLyricsLongClick = showLyricsMenu,
                 TextBackgroundColor = TextBackgroundColor,
                 textButtonColor = textButtonColor,
