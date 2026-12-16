@@ -224,6 +224,7 @@ internal fun QueueFooter(
     peekHeight: Dp,
     onExpandQueue: () -> Unit,
     onShowLyrics: () -> Unit,
+    lyricsActive: Boolean,
     onShowLyricsLongClick: () -> Unit,
     TextBackgroundColor: Color,
     textButtonColor: Color,
@@ -406,6 +407,7 @@ internal fun QueueFooter(
                     },
                     onRepeatModeClick = { viewModel.onAction(QueueAction.ToggleRepeat) },
                     onLyricsClick = onShowLyrics,
+                    lyricsActive = lyricsActive,
                     onLyricsLongClick = onShowLyricsLongClick,
                     onSleepTimerClick = {
                         viewModel.sleepTimerClick()
@@ -502,6 +504,7 @@ internal fun QueueFooter(
                     onToggleLike = playerConnection::toggleLike,
                     onAddToPlaylistClick = onAddToPlaylistClick,
                     onLyricsClick = onShowLyrics,
+                    lyricsActive = lyricsActive,
                     onLyricsLongClick = onShowLyricsLongClick,
                 )
             }
