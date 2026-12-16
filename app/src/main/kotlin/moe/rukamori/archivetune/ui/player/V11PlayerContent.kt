@@ -1097,7 +1097,7 @@ private fun V11ActionToolbar(
                     .size(48.dp)
                     .clip(RoundedCornerShape(16.dp))
                     .background(
-                        if (lyricsActive) palette.accent
+                        if (lyricsActive) palette.onAccent
                         else Color.Transparent,
                     )
                     .combinedClickable(
@@ -1109,7 +1109,7 @@ private fun V11ActionToolbar(
             Icon(
                 painterResource(R.drawable.lyrics),
                 contentDescription = stringResource(R.string.lyrics),
-                tint = if (lyricsActive) palette.onAccent else palette.onAccent.copy(alpha = 0.82f),
+                tint = if (lyricsActive) palette.accent else palette.onAccent.copy(alpha = 0.82f),
                 modifier = Modifier.size(24.dp),
             )
         }
