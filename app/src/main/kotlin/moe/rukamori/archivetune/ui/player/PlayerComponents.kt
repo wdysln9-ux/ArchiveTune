@@ -5025,7 +5025,7 @@ fun V10PlayerContent(
                     onArtistClick = onArtistClick,
                     style = MaterialTheme.typography.labelLarge.copy(letterSpacing = 2.sp),
                     color = accent.copy(alpha = 0.8f),
-                    modifier = Modifier,
+                    modifier = Modifier.weight(1f),
                 )
                 V10ToggleButton(
                     checked = showInlineLyrics,
