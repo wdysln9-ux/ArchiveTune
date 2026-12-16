@@ -43,6 +43,7 @@ import moe.rukamori.archivetune.constants.AiProviderKey
 import moe.rukamori.archivetune.constants.AiRequestParametersKey
 import moe.rukamori.archivetune.constants.AiSelectedModelKey
 import moe.rukamori.archivetune.constants.AutoTranslateLyricsKey
+import moe.rukamori.archivetune.constants.AutoTranslateLyricsMethodKey
 import moe.rukamori.archivetune.constants.TranslatorTargetLangKey
 import moe.rukamori.archivetune.db.MusicDatabase
 import moe.rukamori.archivetune.db.entities.LyricsEntity
@@ -350,6 +351,7 @@ class LyricsMenuViewModel
                             context.dataStore.edit { preferences ->
                                 preferences[TranslatorTargetLangKey] = targetLanguage
                                 preferences[AutoTranslateLyricsKey] = true
+                                preferences[AutoTranslateLyricsMethodKey] = "STANDARD"
                             }
                         }
                         _lyricsTranslationState.value =
@@ -433,6 +435,11 @@ class LyricsMenuViewModel
                                 lyrics = usableLyrics,
                                 source = LyricsEntity.Source.AI_TRANSLATION.value,
                             )
+                        }
+                        context.dataStore.edit { preferences ->
+                            preferences[TranslatorTargetLangKey] = targetLanguage
+                            preferences[AutoTranslateLyricsKey] = true
+                            preferences[AutoTranslateLyricsMethodKey] = "AI"
                         }
                         val msg = context.getString(R.string.translation_success)
                         _aiTranslationEvents.emit(msg)
