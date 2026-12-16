@@ -59,7 +59,7 @@ internal fun EditorialInlineLyrics(
     }
 
     LaunchedEffect(mediaMetadata.id, durationMs) {
-        lyricsRenderViewModel.bind(mediaMetadata.id, durationMs)
+        lyricsRenderViewModel.bind(mediaMetadata, durationMs)
     }
 
     LaunchedEffect(mediaMetadata.id, currentLyrics?.lyrics) {
