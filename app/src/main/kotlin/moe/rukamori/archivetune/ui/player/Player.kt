@@ -521,6 +521,11 @@ fun BottomSheetPlayer(
     val lyricsControlsVisibilityState =
         rememberEnumPreference(LyricsControlsVisibilityKey, LyricsControlsVisibility.SHOW)
     val lyricsRenderViewModel: LyricsRenderViewModel = hiltViewModel()
+    LaunchedEffect(lyricsRenderViewModel, mediaMetadata?.id, duration) {
+        mediaMetadata?.let { metadata ->
+            lyricsRenderViewModel.bind(metadata.id, duration)
+        }
+    }
     val showLyricsMenu: () -> Unit = {
         mediaMetadata?.let { metadata ->
             menuState.show {
