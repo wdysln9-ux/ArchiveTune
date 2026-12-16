@@ -340,8 +340,7 @@ class LyricsMenuViewModel
                 viewModelScope.launch {
                     val runningJob = coroutineContext[Job]
                     try {
-                        _lyricsTranslationState.value =
-                            val result =
+                        val result =
                             translateLyricsUseCase(
                                 mediaId = mediaMetadata.id,
                                 lyrics = lyrics,
@@ -353,15 +352,16 @@ class LyricsMenuViewModel
                                 preferences[AutoTranslateLyricsKey] = true
                             }
                         }
-                        when (result) {
-                            TranslateLyricsResult.Success -> LyricsTranslationScreenState.Success
-                            TranslateLyricsResult.Empty ->
-                                LyricsTranslationScreenState.Error(LyricsTranslationError.Failed)
-                            TranslateLyricsResult.UnsupportedLanguage ->
-                                LyricsTranslationScreenState.Error(
-                                    LyricsTranslationError.UnsupportedLanguage(targetLanguageName),
-                                )
-                        }
+                        _lyricsTranslationState.value =
+                            when (result) {
+                                TranslateLyricsResult.Success -> LyricsTranslationScreenState.Success
+                                TranslateLyricsResult.Empty ->
+                                    LyricsTranslationScreenState.Error(LyricsTranslationError.Failed)
+                                TranslateLyricsResult.UnsupportedLanguage ->
+                                    LyricsTranslationScreenState.Error(
+                                        LyricsTranslationError.UnsupportedLanguage(targetLanguageName),
+                                    )
+                            }
                     } catch (exception: CancellationException) {
                         throw exception
                     } catch (_: Exception) {
