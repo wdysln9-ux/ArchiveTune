@@ -48,11 +48,20 @@ class TranslateLyricsUseCase
                 val joinedText = batch.joinToString(separator = separator) { segment -> segment.text }
                 val translatedText = translationRepository.translate(joinedText, targetLanguageCode)
                 val translatedBatch = translatedText.split(separator)
-                if (translatedBatch.size != batch.size) {
-                    throw StandardLyricsTranslationException("Translation service changed lyric segment boundaries")
-                }
-                batch.forEachIndexed { index, segment ->
-                    translatedSegments[segment.id] = translatedBatch[index]
+
+                if (translatedBatch.size == batch.size) {
+                    batch.forEachIndexed { index, segment ->
+                        translatedSegments[segment.id] = translatedBatch[index]
+                    }
+                } else {
+                    // Some translation engines rewrite or remove custom separators for
+                    // particular languages. Retry those lines independently so one
+                    // changed separator cannot fail the entire lyrics translation.
+                    batch.forEach { segment ->
+                        coroutineContext.ensureActive()
+                        translatedSegments[segment.id] =
+                            translationRepository.translate(segment.text, targetLanguageCode)
+                    }
                 }
             }
 
