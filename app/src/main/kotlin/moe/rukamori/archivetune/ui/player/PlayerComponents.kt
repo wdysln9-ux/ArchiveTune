@@ -1279,7 +1279,7 @@ fun PlayerPlaybackControls(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Row(
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier,
                         horizontalArrangement = Arrangement.End,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -5026,14 +5026,6 @@ fun V10PlayerContent(
                     style = MaterialTheme.typography.labelLarge.copy(letterSpacing = 2.sp),
                     color = accent.copy(alpha = 0.8f),
                     modifier = Modifier.weight(1f),
-                )
-                V10ToggleButton(
-                    checked = showInlineLyrics,
-                    onClick = onLyricsClick,
-                    accent = accent,
-                    field = field,
-                    iconResId = R.drawable.lyrics,
-                    contentDescription = stringResource(R.string.lyrics),
                 )
             }
         }
