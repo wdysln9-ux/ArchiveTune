@@ -7,17 +7,26 @@
 
 package moe.rukamori.archivetune.viewmodels
 
+import android.content.Context
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import moe.rukamori.archivetune.constants.AutoTranslateLyricsKey
+import moe.rukamori.archivetune.constants.TranslatorTargetLangKey
+import moe.rukamori.archivetune.db.MusicDatabase
+import moe.rukamori.archivetune.db.entities.LyricsEntity
 import moe.rukamori.archivetune.lyrics.PrepareLyricsUseCase
+import moe.rukamori.archivetune.lyrics.translation.TranslateLyricsUseCase
+import moe.rukamori.archivetune.utils.dataStore
 import moe.rukamori.archivetune.lyrics.PreparedLyrics
 import moe.rukamori.archivetune.utils.reportException
 import javax.inject.Inject
@@ -47,6 +56,9 @@ class LyricsRenderViewModel
     @Inject
     constructor(
         private val prepareLyrics: PrepareLyricsUseCase,
+        private val database: MusicDatabase,
+        private val translateLyricsUseCase: TranslateLyricsUseCase,
+        @ApplicationContext private val context: Context,
     ) : ViewModel() {
         private val _state = MutableStateFlow<LyricsRenderScreenState>(LyricsRenderScreenState.Loading)
         val state: StateFlow<LyricsRenderScreenState> = _state.asStateFlow()
@@ -56,6 +68,8 @@ class LyricsRenderViewModel
         private val playbackClock = LyricsPlaybackClock()
 
         private var observationJob: Job? = null
+        private var autoTranslationObservationJob: Job? = null
+        private var autoTranslationAttemptedMediaId: String? = null
         private var binding: Binding? = null
         private var translationVisibilityJob: Job? = null
 
@@ -100,7 +114,44 @@ class LyricsRenderViewModel
             val mediaChanged = binding?.mediaId != mediaId
             binding = nextBinding
             observationJob?.cancel()
-            if (mediaChanged) _state.value = LyricsRenderScreenState.Loading
+            if (mediaChanged) {
+                _state.value = LyricsRenderScreenState.Loading
+                autoTranslationObservationJob?.cancel()
+                autoTranslationAttemptedMediaId = null
+                autoTranslationObservationJob =
+                    viewModelScope.launch {
+                        combine(
+                            database.lyrics(mediaId),
+                            context.dataStore.data,
+                        ) { entity, preferences -> entity to preferences }
+                            .collect { (entity, preferences) ->
+                                if (autoTranslationAttemptedMediaId == mediaId) return@collect
+                                if (preferences[AutoTranslateLyricsKey] != true) return@collect
+                                val sourceLyrics = entity?.lyrics?.takeIf { lyrics ->
+                                    lyrics.isNotBlank() &&
+                                        lyrics != LyricsEntity.LYRICS_NOT_FOUND &&
+                                        !entity.hasTranslationSource()
+                                } ?: return@collect
+                                val targetLanguage =
+                                    preferences[TranslatorTargetLangKey]
+                                        ?.takeIf(String::isNotBlank)
+                                        ?: return@collect
+
+                                autoTranslationAttemptedMediaId = mediaId
+                                try {
+                                    translateLyricsUseCase(
+                                        mediaId = mediaId,
+                                        lyrics = sourceLyrics,
+                                        targetLanguage = targetLanguage,
+                                    )
+                                } catch (exception: CancellationException) {
+                                    throw exception
+                                } catch (exception: Exception) {
+                                    reportException(exception)
+                                }
+                            }
+                    }
+            }
             observationJob =
                 viewModelScope.launch {
                     prepareLyrics.observe(nextBinding.mediaId, nextBinding.durationMs).collect { result ->
