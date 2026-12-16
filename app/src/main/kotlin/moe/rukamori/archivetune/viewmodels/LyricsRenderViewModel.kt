@@ -127,11 +127,14 @@ class LyricsRenderViewModel
                             .collect { (entity, preferences) ->
                                 if (autoTranslationAttemptedMediaId == mediaId) return@collect
                                 if (preferences[AutoTranslateLyricsKey] != true) return@collect
-                                val sourceLyrics = entity?.lyrics?.takeIf { lyrics ->
-                                    lyrics.isNotBlank() &&
-                                        lyrics != LyricsEntity.LYRICS_NOT_FOUND &&
-                                        !entity.hasTranslationSource()
-                                } ?: return@collect
+                                val sourceLyrics =
+                                    entity
+                                        ?.takeIf { stored ->
+                                            stored.lyrics.isNotBlank() &&
+                                                stored.lyrics != LyricsEntity.LYRICS_NOT_FOUND &&
+                                                !stored.hasTranslationSource()
+                                        }?.lyrics
+                                        ?: return@collect
                                 val targetLanguage =
                                     preferences[TranslatorTargetLangKey]
                                         ?.takeIf(String::isNotBlank)
