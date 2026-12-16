@@ -364,7 +364,7 @@ fun LyricsScreen(
 
     val lyricsDurationMs = durationState.longValue.takeIf { it != C.TIME_UNSET } ?: 0L
     LaunchedEffect(mediaMetadata.id, lyricsDurationMs) {
-        lyricsRenderViewModel.bind(mediaMetadata.id, lyricsDurationMs)
+        lyricsRenderViewModel.bind(mediaMetadata, lyricsDurationMs)
     }
 
     val gradientColorsCache =
