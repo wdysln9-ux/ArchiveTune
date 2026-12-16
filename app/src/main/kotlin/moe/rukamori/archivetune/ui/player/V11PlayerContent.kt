@@ -1091,26 +1091,23 @@ private fun V11ActionToolbar(
         IconButton(onClick = onQueueClick, shapes = IconButtonDefaults.shapes(), colors = iconColors) {
             Icon(painterResource(R.drawable.queue_music), contentDescription = stringResource(R.string.queue))
         }
-        FilledTonalIconToggleButton(
-            checked = lyricsActive,
-            onCheckedChange = { onLyricsClick() },
-            shapes = IconButtonDefaults.toggleableShapes(),
-            colors =
-                IconButtonDefaults.filledTonalIconToggleButtonColors(
-                    containerColor = Color.Transparent,
-                    contentColor = palette.onAccent,
-                    checkedContainerColor = palette.onAccent,
-                    checkedContentColor = palette.accent,
-                ),
+        Box(
             modifier =
-                Modifier.combinedClickable(
-                    onClick = onLyricsClick,
-                    onLongClick = onLyricsLongClick,
-                ),
+                Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(if (lyricsActive) palette.onAccent else Color.Transparent)
+                    .combinedClickable(
+                        onClick = onLyricsClick,
+                        onLongClick = onLyricsLongClick,
+                    ),
+            contentAlignment = Alignment.Center,
         ) {
             Icon(
                 painter = painterResource(R.drawable.lyrics),
                 contentDescription = stringResource(R.string.lyrics),
+                tint = if (lyricsActive) palette.accent else palette.onAccent,
+                modifier = Modifier.size(24.dp),
             )
         }
         FilledTonalIconToggleButton(
