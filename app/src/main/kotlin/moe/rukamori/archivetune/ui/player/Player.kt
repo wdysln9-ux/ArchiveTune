@@ -2134,7 +2134,14 @@ fun BottomSheetPlayer(
                 viewModel = queueViewModel,
                 peekHeight = dynamicQueuePeekHeight,
                 onExpandQueue = openQueue,
-                onShowLyrics = { isLyricsScreenVisible = true },
+                onShowLyrics = {
+                    isLyricsScreenVisible =
+                        if (playerDesignStyle == PlayerDesignStyle.V9 || playerDesignStyle == PlayerDesignStyle.V10) {
+                            !isLyricsScreenVisible
+                        } else {
+                            true
+                        }
+                },
                 onShowLyricsLongClick = showLyricsMenu,
                 TextBackgroundColor = TextBackgroundColor,
                 textButtonColor = textButtonColor,
