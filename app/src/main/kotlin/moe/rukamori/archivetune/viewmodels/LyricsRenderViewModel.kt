@@ -17,13 +17,29 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import moe.rukamori.archivetune.ai.AiLyricsSongContext
+import moe.rukamori.archivetune.ai.AiLyricsTranslator
+import moe.rukamori.archivetune.ai.AiServiceConfig
+import moe.rukamori.archivetune.constants.AiApiKeyKey
+import moe.rukamori.archivetune.constants.AiCustomEndpointKey
+import moe.rukamori.archivetune.constants.AiCustomModelKey
+import moe.rukamori.archivetune.constants.AiCustomPromptKey
+import moe.rukamori.archivetune.constants.AiProvider
+import moe.rukamori.archivetune.constants.AiProviderKey
+import moe.rukamori.archivetune.constants.AiRequestParametersKey
+import moe.rukamori.archivetune.constants.AiSelectedModelKey
 import moe.rukamori.archivetune.constants.AutoTranslateLyricsKey
+import moe.rukamori.archivetune.constants.AutoTranslateLyricsMethodKey
 import moe.rukamori.archivetune.constants.TranslatorTargetLangKey
 import moe.rukamori.archivetune.db.MusicDatabase
 import moe.rukamori.archivetune.db.entities.LyricsEntity
+import moe.rukamori.archivetune.extensions.toEnum
+import moe.rukamori.archivetune.lyrics.LyricsUtils
+import moe.rukamori.archivetune.models.MediaMetadata
 import moe.rukamori.archivetune.lyrics.PrepareLyricsUseCase
 import moe.rukamori.archivetune.lyrics.translation.TranslateLyricsUseCase
 import moe.rukamori.archivetune.utils.dataStore
@@ -105,9 +121,10 @@ class LyricsRenderViewModel
         }
 
         fun bind(
-            mediaId: String,
+            mediaMetadata: MediaMetadata,
             durationMs: Long,
         ) {
+            val mediaId = mediaMetadata.id
             val nextBinding = Binding(mediaId, durationMs.coerceAtLeast(0L))
             if (binding == nextBinding) return
 
@@ -142,11 +159,50 @@ class LyricsRenderViewModel
 
                                 autoTranslationAttemptedMediaId = mediaId
                                 try {
-                                    translateLyricsUseCase(
-                                        mediaId = mediaId,
-                                        lyrics = sourceLyrics,
-                                        targetLanguage = targetLanguage,
-                                    )
+                                    if (preferences[AutoTranslateLyricsMethodKey] == "AI") {
+                                        val aiPreferences = context.dataStore.data.first()
+                                        val translatedLyrics =
+                                            AiLyricsTranslator().translate(
+                                                config =
+                                                    AiServiceConfig(
+                                                        provider = aiPreferences[AiProviderKey].toEnum(AiProvider.NONE),
+                                                        apiKey = aiPreferences[AiApiKeyKey].orEmpty(),
+                                                        customEndpoint = aiPreferences[AiCustomEndpointKey].orEmpty(),
+                                                        requestParameters = aiPreferences[AiRequestParametersKey].orEmpty(),
+                                                        model =
+                                                            if (aiPreferences[AiProviderKey].toEnum(AiProvider.NONE) == AiProvider.CUSTOM) {
+                                                                aiPreferences[AiCustomModelKey].orEmpty()
+                                                            } else {
+                                                                aiPreferences[AiSelectedModelKey].orEmpty()
+                                                            },
+                                                    ),
+                                                lyrics = sourceLyrics,
+                                                targetLanguage = targetLanguage,
+                                                song =
+                                                    AiLyricsSongContext(
+                                                        title = mediaMetadata.title,
+                                                        artist = mediaMetadata.artists.joinToString(", ") { it.name },
+                                                    ),
+                                                customPrompt = aiPreferences[AiCustomPromptKey].orEmpty(),
+                                            )
+                                        val usableLyrics =
+                                            LyricsUtils.normalizeLyricsText(translatedLyrics)
+                                                .takeIf(LyricsUtils::hasMeaningfulLyricsContent)
+                                            ?: return@collect
+                                        database.query {
+                                            replaceLyricsKeepingProvider(
+                                                id = mediaId,
+                                                lyrics = usableLyrics,
+                                                source = LyricsEntity.Source.AI_TRANSLATION.value,
+                                            )
+                                        }
+                                    } else {
+                                        translateLyricsUseCase(
+                                            mediaId = mediaId,
+                                            lyrics = sourceLyrics,
+                                            targetLanguage = targetLanguage,
+                                        )
+                                    }
                                 } catch (exception: CancellationException) {
                                     throw exception
                                 } catch (exception: Exception) {
