@@ -523,7 +523,7 @@ fun BottomSheetPlayer(
     val lyricsRenderViewModel: LyricsRenderViewModel = hiltViewModel()
     LaunchedEffect(lyricsRenderViewModel, mediaMetadata?.id, duration) {
         mediaMetadata?.let { metadata ->
-            lyricsRenderViewModel.bind(metadata.id, duration)
+            lyricsRenderViewModel.bind(metadata, duration)
         }
     }
     val showLyricsMenu: () -> Unit = {
