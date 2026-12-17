@@ -1401,52 +1401,28 @@ fun QueueCollapsedContentV9(
                     )
                 }
 
-                Box(
+                ToggleButton(
+                    checked = lyricsActive,
+                    onCheckedChange = {
+                        if (enableHapticFeedback) {
+                            view.performHapticFeedback(
+                                android.view.HapticFeedbackConstants.CONTEXT_CLICK,
+                                android.view.HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING,
+                            )
+                        }
+                        onLyricsClick()
+                    },
                     modifier =
                         Modifier
                             .weight(1f)
-                            .height(56.dp)
-                            .clip(
-                                RoundedCornerShape(
-                                    topStart = 12.dp,
-                                    bottomStart = 12.dp,
-                                    topEnd = 34.dp,
-                                    bottomEnd = 34.dp,
-                                ),
-                            )
-                            .background(
-                                if (lyricsActive) textBackgroundColor.copy(alpha = 0.30f)
-                                else buttonContainerColor,
-                            )
-                            .border(
-                                width = if (lyricsActive) 1.dp else 0.dp,
-                                color = textBackgroundColor.copy(alpha = if (lyricsActive) 0.85f else 0f),
-                                shape = RoundedCornerShape(
-                                    topStart = 12.dp,
-                                    bottomStart = 12.dp,
-                                    topEnd = 12.dp,
-                                    bottomEnd = 12.dp,
-                                ),
-                            )
-                            .combinedClickable(
-                                onClick = {
-                                    if (enableHapticFeedback) {
-                                        view.performHapticFeedback(
-                                            android.view.HapticFeedbackConstants.CONTEXT_CLICK,
-                                            android.view.HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING,
-                                        )
-                                    }
-                                    onLyricsClick()
-                                },
-                                onLongClick = onLyricsLongClick,
-                            ),
-                    contentAlignment = Alignment.Center,
+                            .height(56.dp),
+                    shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
+                    colors = if (lyricsActive) checkedColors else uncheckedColors,
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.lyrics),
                         contentDescription = stringResource(R.string.lyrics),
-                        tint = textBackgroundColor,
-                        modifier = Modifier.size(28.dp),
+                        modifier = Modifier.size(26.dp),
                     )
                 }
             }
