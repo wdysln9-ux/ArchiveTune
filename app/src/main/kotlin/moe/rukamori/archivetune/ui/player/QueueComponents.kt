@@ -1414,7 +1414,20 @@ fun QueueCollapsedContentV9(
                                     bottomEnd = 34.dp,
                                 ),
                             )
-                            .background(if (lyricsActive) selectedButtonContainerColor else buttonContainerColor)
+                            .background(
+                                if (lyricsActive) textBackgroundColor.copy(alpha = 0.30f)
+                                else buttonContainerColor,
+                            )
+                            .border(
+                                width = if (lyricsActive) 1.dp else 0.dp,
+                                color = textBackgroundColor.copy(alpha = if (lyricsActive) 0.85f else 0f),
+                                shape = RoundedCornerShape(
+                                    topStart = 12.dp,
+                                    bottomStart = 12.dp,
+                                    topEnd = 12.dp,
+                                    bottomEnd = 12.dp,
+                                ),
+                            )
                             .combinedClickable(
                                 onClick = {
                                     if (enableHapticFeedback) {
