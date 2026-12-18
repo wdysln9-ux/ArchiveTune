@@ -36,6 +36,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitLongPressOrCancellation
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -1415,7 +1419,22 @@ fun QueueCollapsedContentV9(
                     modifier =
                         Modifier
                             .weight(1f)
-                            .height(56.dp),
+                            .height(56.dp)
+                            .pointerInput(onLyricsLongClick) {
+                                awaitEachGesture {
+                                    val down = awaitFirstDown(requireUnconsumed = false)
+                                    val longPress = awaitLongPressOrCancellation(down.id)
+                                    if (longPress != null) {
+                                        if (enableHapticFeedback) {
+                                            view.performHapticFeedback(
+                                                android.view.HapticFeedbackConstants.LONG_PRESS,
+                                                android.view.HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING,
+                                            )
+                                        }
+                                        onLyricsLongClick()
+                                    }
+                                }
+                            },
                     shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
                     colors = if (lyricsActive) checkedColors else uncheckedColors,
                 ) {
